@@ -44,6 +44,7 @@ details summary{font-weight:600;cursor:pointer;padding:4px 0}
 .syl .rci{background:var(--rc);border:1px solid var(--bd);border-radius:8px;padding:4px 8px;margin-top:6px;font-size:13.5px}.syl .rci ul{margin:4px 0 2px;padding-left:18px}
 #toast{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));background:var(--mk);color:#fff;padding:10px 14px;border-radius:10px;display:none;z-index:9;text-align:center;font-weight:600}
 </style>
+<link rel="stylesheet" href="/skill-practice.css">
 </head>
 <body>
 <h1>IBPS PO 8-Month Planner</h1>
@@ -56,6 +57,7 @@ details summary{font-weight:600;cursor:pointer;padding:4px 0}
 </nav>
 <div id="toast"></div><div id="v"></div>
 
+<script src="/skill-practice.js"></script>
 <script>
 if(/^#(?:confirmation_token|recovery_token)=/.test(location.hash)) location.replace('/motivation/'+location.hash);
 var TOT=240;
@@ -279,6 +281,7 @@ function today(){
  var P=PH[ph(d)];
  h+='<div class="nav"><button onclick="VD=Math.max(1,VD-1);show()">&larr;</button><div style="text-align:center"><b>Din '+d+' / '+TOT+'</b><br><small class="sub">'+fmt(dt(d))+'</small></div><button onclick="nx()">&rarr;</button></div>';
  h+='<div class="card"><span class="pill">'+P.n+'</span> <span class="pill">'+S.hours+' hrs target</span><div class="sub" style="margin:6px 0 0">'+P.d+'</div></div>';
+ h+=skillDayCard(d,pl);
  h+=motCard(d);var du=due().length;if(du)h+='<div class="card" style="border-color:var(--mk)"><b>'+du+' galat sawal aaj revise karne hain</b> <small class="sub">(Log tab &rarr; Error notebook)</small></div>';
  h+='<div class="card"><h2>Aaj ka target ('+dn+'/'+pl.length+')</h2>';
  pl.forEach(function(t){
@@ -295,6 +298,7 @@ function today(){
 }
 function planTab(){
  var h='<div class="card"><h2>Roz ka compulsory English block</h2><p>'+ENGLISH_DAILY+'</p><div class="sub">'+ENGLISH_ROUTINE+' Iske saath us din ka English topic bhi practice karo.</div><div class="routine-links" style="margin-left:0">'+ENGLISH_LINKS+'</div></div>';
+ h+=skillRoadmapCard();
  PH.forEach(function(p,i){
   h+='<div class="card"><h2>'+p.n+'</h2><div class="sub">Din '+p.a+'-'+p.b+' ('+fmt(dt(p.a))+' se '+fmt(dt(p.b))+')<br>'+p.d+'</div>';
   var ms=[];for(var d=p.a;d<=p.b;d++){var m=mockFor(d);if(m&&m.m)ms.push([d,m.t])}
@@ -394,7 +398,7 @@ function logTab(){
  h+='</div>';v.innerHTML=h;
 }
 function setup(){
- var h='<div class="card"><h2>Setup</h2><label>Prep shuru karne ki date</label><input type="date" id="sd" value="'+(S.start||iso(new Date()))+'">';
+ var h='<div class="card"><h2>Setup</h2><div class="sub">Plan mein IBPS prep ke saath roz ek Master a skill drill milega: Canva aur Social Media Management.</div><label>Prep shuru karne ki date</label><input type="date" id="sd" value="'+(S.start||iso(new Date()))+'">';
  h+='<label>Roz kitne ghante padh sakte ho</label><select id="hr">';
  [6,7,8,9,10].forEach(function(x){h+='<option value="'+x+'"'+(S.hours==x?' selected':'')+'>'+x+' ghante'+(x==8?' (recommended)':'')+'</option>'});
  h+='</select><label>Weak subjects (inko extra time milega)</label><div class="chips">';
