@@ -134,6 +134,7 @@ input[type="checkbox"] { accent-color: var(--ac); }
 .vocab-icon { background: #efebf7; color: #4e4072; font: 700 1rem var(--display); }
 .affairs-icon { background: #e8efda; color: #3f5c25; }
 .motivation-icon { background: #fae9db; color: #813d24; }
+.focus-icon { background: #e6e9da; color: #2c3d2f; }
 
 .sub { margin-bottom: .55rem; color: var(--mu); font-size: .89rem; }
 .card p + p { margin-top: .5rem; }
