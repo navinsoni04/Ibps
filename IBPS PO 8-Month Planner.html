@@ -4,58 +4,57 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>IBPS PO 8-Month Planner</title>
-<style>
-:root{--bg:#f6f7fb;--card:#fff;--tx:#1b1f2a;--mu:#6b7280;--ac:#2f5bea;--ok:#14a05a;--mk:#e0572f;--bd:#e3e6ee;--rc:#eef3ff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12141a;--card:#1c1f28;--tx:#eceef4;--mu:#9aa1b2;--ac:#6b8cff;--ok:#38c783;--mk:#ff8a63;--bd:#2c303c;--rc:#1b2340}}
-*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:640px;margin:auto;padding:12px}
-h1{font-size:19px;margin:4px 0 2px}h2{font-size:16px;margin:0 0 8px}
-.sub{color:var(--mu);font-size:13px;margin-bottom:10px}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:10px}
-.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-.tabs button{flex:1 1 13%;min-width:70px;padding:9px 2px;font-size:13px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;font-weight:600}
-.tabs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
-.study-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:10px}
-.study-link{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:9px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--rc);color:var(--ac);font-weight:650;text-decoration:none}.study-link:hover{text-decoration:underline}
-.study-link:last-child{grid-column:1/-1}.routine-links{display:flex;flex-wrap:wrap;gap:6px 12px;margin:0 0 10px 30px;font-size:13px}.routine-links a{color:var(--ac);font-weight:650}
-label{display:block;font-size:13px;color:var(--mu);margin:8px 0 3px}
-input,select,button{font:inherit}
-input[type=date],input[type=number],input[type=text],select{width:100%;margin-bottom:6px;padding:8px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chips label{margin:0;display:flex;align-items:center;gap:5px;color:var(--tx);border:1px solid var(--bd);padding:5px 9px;border-radius:20px}
-.btn{background:var(--ac);color:#fff;border:0;padding:10px 14px;border-radius:10px;font-weight:600;width:100%;margin-top:10px}
-.nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
-.nav button{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:6px 12px}
-.pill{display:inline-block;font-size:12px;padding:2px 8px;border-radius:20px;background:var(--bd);color:var(--tx)}
-.mock{background:var(--mk);color:#fff}
-.task{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--bd);align-items:flex-start}
-.task:first-of-type{border-top:0}
-.task input{width:20px;height:20px;margin-top:2px;flex:none}
-.task.done .t{text-decoration:line-through;color:var(--mu)}
-.t b{display:block}.t small{color:var(--mu)}
-.bar{height:9px;border-radius:9px;background:var(--bd);overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
-.row{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--bd);font-size:14px}
-details summary{font-weight:600;cursor:pointer;padding:4px 0}
-.ov{overflow-x:auto}
-.rc{margin:0 0 9px 30px;background:var(--rc);border:1px solid var(--bd);border-left:4px solid var(--ac);border-radius:10px;padding:6px 10px;font-size:13.5px}
-.rc>summary,.rci>summary{font-weight:600;color:var(--ac);cursor:pointer;padding:2px 0}
-.rc ul{margin:4px 0 2px;padding-left:18px}.rc li{margin:2px 0}
-.rci{border-top:1px dashed var(--bd);padding:3px 0}.rci:first-of-type{border-top:0}
-.syl .rci{background:var(--rc);border:1px solid var(--bd);border-radius:8px;padding:4px 8px;margin-top:6px;font-size:13.5px}.syl .rci ul{margin:4px 0 2px;padding-left:18px}
-#toast{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));background:var(--mk);color:#fff;padding:10px 14px;border-radius:10px;display:none;z-index:9;text-align:center;font-weight:600}
-</style>
+<link rel="stylesheet" href="/planner.css">
 <link rel="stylesheet" href="/skill-practice.css">
 </head>
 <body>
-<h1>IBPS PO 8-Month Planner</h1>
-<div class="sub">Official IBPS PO syllabus + PYQ difficulty ke hisaab se 240 din ka plan. Har topic 25 baar recall + revise, PYQ papers aur mock schedule ke saath.</div>
-<div class="tabs"><button id="t0" class="on">Aaj</button><button id="t1">Plan</button><button id="t6">Syllabus</button><button id="t2">Progress</button><button id="t4">Log</button><button id="t5">Mentor</button><button id="t3">Setup</button></div>
-<nav class="study-links" aria-label="Study tools">
- <a class="study-link" href="/vocab/">Vocab Lab <span aria-hidden="true">→</span></a>
- <a class="study-link" href="/current-affairs/">Current Affairs <span aria-hidden="true">→</span></a>
- <a class="study-link" href="/motivation/">✦ Motivation Shelf <span aria-hidden="true">→</span></a>
-</nav>
-<div id="toast"></div><div id="v"></div>
+<div class="shell">
+ <header class="masthead">
+  <a class="brand" href="/" aria-label="IBPS Study Desk home">
+   <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M7 8.5h5.5c1.4 0 2.6.5 3.5 1.5.9-1 2.1-1.5 3.5-1.5H25v14h-5.5c-1.4 0-2.6.5-3.5 1.5-.9-1-2.1-1.5-3.5-1.5H7zM16 10v14M10 13h2.5M19.5 13H22M10 17h2.5M19.5 17H22" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+   <span>IBPS <strong>Study Desk</strong></span>
+  </a>
+  <span class="masthead-note eyebrow">Prelims <span aria-hidden="true">/</span> Mains</span>
+ </header>
+
+ <section class="hero" aria-labelledby="planner-title">
+  <div class="hero-copy">
+   <p class="eyebrow hero-kicker">8-month preparation plan</p>
+   <h1 id="planner-title">IBPS PO <em>Study Planner</em></h1>
+   <p class="hero-summary">Roz ka target, PYQs aur mocks ek jagah. Saath mein Canva aur Social Media ki daily practice.</p>
+   <ul class="hero-facts" aria-label="Plan highlights"><li><b>240</b> din</li><li><b>25×</b> recall per topic</li><li><b>2</b> skill tracks</li></ul>
+  </div>
+  <div class="journey">
+   <div class="journey-dial">
+    <svg viewBox="0 0 184 184" fill="none" aria-hidden="true" focusable="false">
+     <circle class="dial-ticks" cx="92" cy="92" r="85" pathLength="100" stroke-dasharray=".6 1.9"/>
+     <circle class="dial-track" cx="92" cy="92" r="72"/>
+     <circle id="journey-ring" cx="92" cy="92" r="72" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 92 92)"/>
+    </svg>
+    <div class="journey-count"><div><b id="journey-days">0</b><span> / 240</span></div><span class="eyebrow">Din complete</span></div>
+   </div>
+  </div>
+ </section>
+
+ <nav class="tabs" aria-label="Planner sections">
+  <button id="t0" type="button">Aaj</button><button id="t1" type="button">Plan</button><button id="t6" type="button">Syllabus</button><button id="t2" type="button">Progress</button><button id="t4" type="button">Log</button><button id="t5" type="button">Mentor</button><button id="t3" type="button">Setup</button>
+ </nav>
+
+ <div class="workspace">
+  <main id="v" aria-label="Planner workspace"></main>
+  <aside class="study-tools" aria-labelledby="tools-title">
+   <p class="eyebrow section-kicker">Practice desk</p>
+   <h2 id="tools-title">Study tools</h2>
+   <nav class="study-links" aria-labelledby="tools-title">
+    <a class="study-link" href="/vocab/"><span class="tool-icon vocab-icon" aria-hidden="true">Aa</span><span><b>Vocab Lab</b><small>Daily English drill</small></span><span class="tool-arrow" aria-hidden="true">↗</span></a>
+    <a class="study-link" href="/current-affairs/"><span class="tool-icon affairs-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Current Affairs</b><small>News, notes &amp; quizzes</small></span><span class="tool-arrow" aria-hidden="true">↗</span></a>
+    <a class="study-link" href="/motivation/"><span class="tool-icon motivation-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="m12 3 2.1 6.9L21 12l-6.9 2.1L12 21l-2.1-6.9L3 12l6.9-2.1z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></span><span><b>Motivation Shelf</b><small>A reminder to keep going</small></span><span class="tool-arrow" aria-hidden="true">↗</span></a>
+   </nav>
+  </aside>
+ </div>
+ <footer class="site-footer"><span>IBPS Study Desk</span><span>IBPS prep <span aria-hidden="true">·</span> Daily skill practice</span></footer>
+</div>
+<div id="toast" role="status"></div>
 
 <script src="/skill-practice.js"></script>
 <script>
@@ -262,10 +261,16 @@ function plan(d){
 }
 function dayNo(){var a=new Date(S.start+'T00:00:00'),b=new Date();b.setHours(0,0,0,0);return Math.round((b-a)/864e5)+1}
 var VD=1,tab=0,v=document.getElementById('v');
-function toggle(d,id){var k=d+id;if(S.done[k])delete S.done[k];else S.done[k]=1;save();show()}
+function toggle(d,id){var k=d+id,focusId='task-'+k,hadFocus=document.activeElement.id==focusId;if(S.done[k])delete S.done[k];else S.done[k]=1;save();show();if(hadFocus)document.getElementById(focusId).focus({preventScroll:true})}
 function show(){
- for(var i=0;i<7;i++)document.getElementById('t'+i).className=i==tab?'on':'';
- if(!S.start&&tab!=3){tab=3;show();msg('Pehle start date chuno aur Plan banao dabao');return}
+ if(!S.start&&tab!=3){tab=3;msg('Pehle start date chuno aur Plan banao dabao')}
+ for(var i=0;i<7;i++){
+  var section=document.getElementById('t'+i);
+  if(i==tab)section.setAttribute('aria-current','true');else section.removeAttribute('aria-current');
+ }
+ var completed=S.start?firstOpen()-1:0;
+ document.getElementById('journey-days').textContent=completed;
+ document.getElementById('journey-ring').setAttribute('stroke-dasharray',completed*100/TOT+' 100');
  if(tab==6)return syl();
  if(tab==5)return mentor();
  if(tab==4)return logTab();
@@ -277,23 +282,22 @@ function show(){
 function today(){
  VD=Math.min(VD,cur());var d=VD,pl=plan(d),h='',dn=0;
  pl.forEach(function(t){if(S.done[d+t.id])dn++});
- var wait=d<1?'Shuru hone mein '+(1-d)+' din':'';
  var P=PH[ph(d)];
- h+='<div class="nav"><button onclick="VD=Math.max(1,VD-1);show()">&larr;</button><div style="text-align:center"><b>Din '+d+' / '+TOT+'</b><br><small class="sub">'+fmt(dt(d))+'</small></div><button onclick="nx()">&rarr;</button></div>';
- h+='<div class="card"><span class="pill">'+P.n+'</span> <span class="pill">'+S.hours+' hrs target</span><div class="sub" style="margin:6px 0 0">'+P.d+'</div></div>';
+ h+='<section class="card day-card"><div class="day-head"><div><p class="eyebrow section-kicker">Daily study plan</p><h2>Din '+d+' <span>/ '+TOT+'</span></h2><p class="sub">'+fmt(dt(d))+'</p></div><div class="nav"><button type="button" aria-label="Pichhla din" onclick="VD=Math.max(1,VD-1);show()"'+(d==1?' disabled':'')+'>&larr;</button><button type="button" aria-label="Agla din" onclick="nx()"'+(d==TOT?' disabled':'')+'>&rarr;</button></div></div><div class="chips"><span class="pill">'+P.n+'</span><span class="pill">'+S.hours+' hrs target</span></div><p class="sub day-note">'+P.d+'</p></section>';
  h+=skillDayCard(d,pl);
- h+=motCard(d);var du=due().length;if(du)h+='<div class="card" style="border-color:var(--mk)"><b>'+du+' galat sawal aaj revise karne hain</b> <small class="sub">(Log tab &rarr; Error notebook)</small></div>';
- h+='<div class="card"><h2>Aaj ka target ('+dn+'/'+pl.length+')</h2>';
+ var du=due().length;if(du)h+='<div class="card day-alert"><b>'+du+' galat sawal aaj revise karne hain</b> <small class="sub">(Log tab &rarr; Error notebook)</small></div>';
+ h+='<section class="card target-card"><div class="target-head"><h2>Aaj ka target</h2><span class="pill">'+dn+' / '+pl.length+' tasks</span></div><progress class="bar" aria-label="Aaj ke tasks complete" value="'+dn+'" max="'+pl.length+'"></progress>';
  pl.forEach(function(t){
-  h+='<label class="task'+(S.done[d+t.id]?' done':'')+'" style="color:var(--tx);margin:0;display:flex"><input type="checkbox" '+(S.done[d+t.id]?'checked':'')+' onchange="toggle('+d+',\''+t.id+'\')"><span class="t"><b>'+(t.id=='m'?'<span class="pill mock">MOCK</span> ':'<span class="pill">'+t.s+'</span> ')+t.t+'</b><small>'+t.x+'</small></span></label>';
+  h+='<label class="task'+(S.done[d+t.id]?' done':'')+'"><input type="checkbox" id="task-'+d+t.id+'" '+(S.done[d+t.id]?'checked':'')+' onchange="toggle('+d+',\''+t.id+'\')"><span class="t"><span class="pill'+(t.id=='m'?' mock':'')+'">'+t.s+'</span><b>'+t.t+'</b><small>'+t.x+'</small></span></label>';
   if(t.id=='e')h+='<div class="routine-links">'+ENGLISH_LINKS+'</div>';
   if(t.id=='g')h+='<div class="routine-links"><a href="/current-affairs/">Current Affairs Desk →</a></div>';
   h+=rcBox(t);
  });
- h+='</div>';
- h+=(dayComplete(d)?'<button class="btn" onclick="nx()">'+(d>=TOT?'Plan poora! Shabaash!':'Din '+d+' poora! Agle din par jao')+'</button>':'<div class="card" style="border-color:var(--mk)"><b>Agla din LOCKED hai.</b> Aaj ke '+(pl.length-dn)+' tasks baaki hain. Jab tak ye poore nahi hote, aage nahi badh sakte.</div>');
+ h+='</section>';
+ h+=(dayComplete(d)?(d>=TOT?'<div class="card day-card"><b>Plan poora! Shabaash!</b></div>':'<button class="btn next-day" onclick="nx()">Din '+d+' poora! Agle din par jao <span aria-hidden="true">→</span></button>'):'<div class="card day-alert"><b>Aaj ke '+(pl.length-dn)+' tasks baaki hain.</b> Saare tasks tick karte hi agla din khul jaayega.</div>');
+ h+=motCard(d);
  var lag=dayNo()-cur();if(lag>0)h+='<div class="sub">Calendar se '+lag+' din peeche ho. Roz thoda extra karke catch-up karo.</div>';
- h+='<button class="btn" onclick="VD=cur();show()">Meri current din par jao</button>';
+ h+='<button class="btn btn-secondary" onclick="VD=cur();show()">Mere current din par jao</button>';
  v.innerHTML=h;
 }
 function planTab(){
@@ -353,7 +357,7 @@ var MQ=['Aaj ka ek din skip = 8 ghante peeche. Lakhon competitors aaj bhi padh r
 function dd2(d){var p=plan(d);if(!p.length)return false;var n=0;p.forEach(function(t){if(S.done[d+t.id])n++});return n*2>=p.length}
 function motCard(d){var f=firstOpen(),st=f-1,hr=0,e=Math.min(TOT,f);
  for(var k=1;k<=e;k++)plan(k).forEach(function(t){if(S.done[k+t.id])hr+=t.m});
- return '<div class="card" style="border-color:var(--ac)"><b>'+MQ[d%MQ.length]+'</b>'+(S.why?'<div class="sub" style="margin-top:6px">Meri wajah: <b>'+esc(S.why)+'</b></div>':'')+'<div class="chips" style="margin-top:8px"><span class="pill">Poore kiye din: '+st+'/'+TOT+'</span><span class="pill">'+Math.round(hr/60)+' ghante padhe</span><span class="pill">'+S.mocks.length+' mocks</span><span class="pill">'+Math.max(0,TOT-d)+' din bache</span></div></div>'}
+ return '<div class="card motivation-note"><p class="eyebrow section-kicker">Daily reminder</p><p class="daily-quote">'+MQ[d%MQ.length]+'</p>'+(S.why?'<div class="sub">Meri wajah: <b>'+esc(S.why)+'</b></div>':'')+'<div class="chips"><span class="pill">Poore kiye din: '+st+'/'+TOT+'</span><span class="pill">'+Math.round(hr/60)+' ghante padhe</span><span class="pill">'+S.mocks.length+' mocks</span><span class="pill">'+Math.max(0,TOT-d)+' din bache</span></div></div>'}
 function anal(){
  var k=S.mocks.filter(function(m){return m.c!==undefined&&(m.c+m.z+m.t+m.g)>0}).slice(-3);
  var h='<div class="card"><h2>Topper-style mock analysis</h2>';
@@ -398,13 +402,12 @@ function logTab(){
  h+='</div>';v.innerHTML=h;
 }
 function setup(){
- var h='<div class="card"><h2>Setup</h2><div class="sub">Plan mein IBPS prep ke saath roz ek Master a skill drill milega: Canva aur Social Media Management.</div><label>Prep shuru karne ki date</label><input type="date" id="sd" value="'+(S.start||iso(new Date()))+'">';
- h+='<label>Roz kitne ghante padh sakte ho</label><select id="hr">';
+ var h='<section class="card setup-card"><p class="eyebrow section-kicker">Plan setup</p><h2>Apna study plan banao</h2><p class="sub setup-intro">Apni start date, study hours aur weak subjects chuno. Plan mein IBPS prep ke saath roz Canva aur Social Media ka drill bhi milega.</p><form onsubmit="event.preventDefault();sv()"><div class="setup-fields"><div><label for="sd">Prep shuru karne ki date</label><input type="date" id="sd" required value="'+(S.start||iso(new Date()))+'"></div>';
+ h+='<div><label for="hr">Roz kitne ghante padh sakte ho</label><select id="hr">';
  [6,7,8,9,10].forEach(function(x){h+='<option value="'+x+'"'+(S.hours==x?' selected':'')+'>'+x+' ghante'+(x==8?' (recommended)':'')+'</option>'});
- h+='</select><label>Weak subjects (inko extra time milega)</label><div class="chips">';
+ h+='</select></div></div><fieldset><legend>Weak subjects <span>(inko extra time milega)</span></legend><div class="chips">';
  ['q','r','e','g','c'].forEach(function(k){h+='<label><input type="checkbox" class="wk" value="'+k+'"'+(S.weak.indexOf(k)>=0?' checked':'')+'>'+NM[k]+'</label>'});
- h+='</div><label>Meri wajah (jab man na kare, tab ye dikhega)</label><input type="text" id="why" value="'+esc(S.why||'')+'" placeholder="Jaise: Maa-papa ke liye, financial freedom"><button class="btn" onclick="sv()">Plan banao</button>';
- h+='<div class="sub" style="margin-top:12px">Note: Progress sirf is device ke browser mein save hota hai.</div></div>';
+ h+='</div></fieldset><label for="why">Meri wajah <span>(optional)</span></label><input type="text" id="why" value="'+esc(S.why||'')+'" placeholder="Jaise: Maa-papa ke liye"><div class="setup-actions"><button class="btn" type="submit">Plan banao <span aria-hidden="true">→</span></button><small class="sub">Progress isi browser mein save hota hai.</small></div></form></section>';
  v.innerHTML=h;
 }
 function sv(){
@@ -415,7 +418,7 @@ function sv(){
  save();VD=cur();tab=0;show();
 }
 for(var i=0;i<7;i++)(function(i){document.getElementById('t'+i).onclick=function(){tab=i;show()}})(i);
-if(S.start)VD=cur();
+if(S.start)VD=cur();else tab=3;
 show();
 </script>
 </body>
