@@ -1,0 +1,42 @@
+.skill-card {
+  --skill-ink: #165953;
+  --skill-wash: #edf6f2;
+  --skill-rule: #b9d5cd;
+  border-color: var(--skill-rule);
+  border-inline-start: 4px solid var(--skill-ink);
+  container-type: inline-size;
+  padding: 14px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .skill-card {
+    --skill-ink: #a1ddd1;
+    --skill-wash: #233431;
+    --skill-rule: #40635b;
+  }
+}
+
+.skill-card-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; justify-content: space-between; }
+.skill-card-top h2 { margin: 0; color: var(--skill-ink); }
+.skill-time { border-radius: 99px; background: var(--skill-wash); color: var(--skill-ink); padding: 3px 9px; font-size: 12px; font-weight: 650; }
+.skill-kicker { margin: 8px 0 2px; color: var(--mu); font-size: 12px; font-weight: 650; letter-spacing: .04em; }
+.skill-project { margin: 4px 0 8px; font-size: 17px; font-weight: 700; }
+.skill-details { border-top: 1px solid var(--skill-rule); }
+.skill-details > summary { color: var(--skill-ink); padding: 8px 0; }
+.skill-details > summary:focus-visible { outline: 2px solid var(--skill-ink); outline-offset: 2px; }
+.skill-details ol { margin: 0 0 8px; padding-inline-start: 22px; }
+.skill-tracks { display: grid; gap: 8px; }
+.skill-track { background: var(--skill-wash); border-radius: 8px; padding: 10px; }
+.skill-track h3 { display: flex; flex-wrap: wrap; gap: 2px 8px; justify-content: space-between; margin: 0; color: var(--skill-ink); font-size: 14px; }
+.skill-track h3 span { font-size: 12px; }
+.skill-track p { margin: 5px 0 0; font-size: 13px; }
+.skill-check { display: grid; gap: 2px 12px; margin: 10px 0 6px; font-size: 13px; }
+.skill-check dt { font-weight: 700; }
+.skill-check dd { margin: 0 0 4px; }
+.skill-note { margin: 8px 0 0; color: var(--mu); font-size: 13px; }
+.skill-card > .skill-note { margin-bottom: 10px; }
+
+@container (min-width: 460px) {
+  .skill-tracks { grid-template-columns: 1fr 1fr; }
+  .skill-check { grid-template-columns: auto 1fr; }
+}
