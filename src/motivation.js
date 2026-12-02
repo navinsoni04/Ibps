@@ -9,6 +9,7 @@ const categories = {
   affirmation: { label: 'Affirmation', mark: '✦', plural: 'affirmations' },
   song: { label: 'Song', mark: '♫', plural: 'songs', formats: '.mp3,.m4a,.wav', hint: 'MP3, M4A, or WAV' },
   video: { label: 'Video', mark: '▷', plural: 'videos', formats: '.mp4,.webm', hint: 'MP4 or WebM' },
+  photo: { label: 'Photo', mark: '◐', plural: 'photos', formats: '.jpg,.jpeg,.png,.webp,.gif', hint: 'JPG, PNG, WebP, or GIF' },
 };
 
 const authForm = byId('auth-form');
@@ -222,6 +223,7 @@ function renderItem(item) {
   top.append(element('span', 'category-tag', `${info.mark} ${info.label}`), remove);
   card.append(top, element('h3', '', item.title));
   if (item.kind === 'text') card.append(element('p', 'affirmation', item.content));
+  else if (item.category === 'photo') card.append(renderPhoto(item, card));
   else if (item.kind === 'link') {
     const link = element('a', 'text-button media-action', 'Open saved link ↗');
     link.href = item.content;
@@ -241,6 +243,29 @@ function renderItem(item) {
     card.append(media);
   }
   return card;
+}
+
+function renderPhoto(item, card) {
+  const source = item.kind === 'link' ? item.content : `${apiPath}/${item.id}/media`;
+  const image = element('img', 'photo');
+  image.src = source;
+  image.alt = item.title;
+  image.loading = 'lazy';
+  image.decoding = 'async';
+  image.referrerPolicy = 'no-referrer';
+  image.addEventListener('error', () => {
+    image.hidden = true;
+    card.append(element('p', 'message error', item.kind === 'link'
+      ? 'Can’t show this photo. Check that the link points straight to an image.'
+      : 'Can’t show this photo. Try reloading or uploading a different format.'));
+  }, { once: true });
+  const open = element('a', 'photo-link');
+  open.href = source;
+  open.target = '_blank';
+  open.rel = 'noopener noreferrer';
+  open.setAttribute('aria-label', `Open ${item.title} full size`);
+  open.append(image);
+  return open;
 }
 
 async function removeItem(item, button) {

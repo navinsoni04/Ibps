@@ -86,8 +86,23 @@ function getTitle(value: unknown) {
   return title;
 }
 
-function getMediaType(category: 'song' | 'video', bytes: Buffer) {
+type FileCategory = 'song' | 'video' | 'photo';
+const fileCategories: FileCategory[] = ['song', 'video', 'photo'];
+const formatErrors: Record<FileCategory, string> = {
+  song: 'Choose an MP3, M4A or WAV song.',
+  video: 'Choose an MP4 or WebM video.',
+  photo: 'Choose a JPG, PNG, WebP or GIF photo.',
+};
+
+function getMediaType(category: FileCategory, bytes: Buffer) {
   if (bytes.length < 12) return null;
+  if (category === 'photo') {
+    if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return 'image/jpeg';
+    if (bytes.readUInt32BE(0) === 0x89504e47 && bytes.readUInt32BE(4) === 0x0d0a1a0a) return 'image/png';
+    if (bytes.toString('ascii', 0, 4) === 'RIFF' && bytes.toString('ascii', 8, 12) === 'WEBP') return 'image/webp';
+    if (bytes.toString('ascii', 0, 6) === 'GIF87a' || bytes.toString('ascii', 0, 6) === 'GIF89a') return 'image/gif';
+    return null;
+  }
   const isMp4 = bytes.toString('ascii', 4, 8) === 'ftyp';
   if (category === 'video') {
     if (isMp4) return 'video/mp4';
@@ -104,8 +119,8 @@ async function createItem(request: Request, ownerId: string) {
   const id = randomUUID();
   let item: typeof motivationItems.$inferInsert;
   let upload: Buffer | undefined;
-  const fileCategory = request.headers.get('X-Motivation-Upload');
-  if (fileCategory === 'song' || fileCategory === 'video') {
+  const fileCategory = request.headers.get('X-Motivation-Upload') as FileCategory | null;
+  if (fileCategory && fileCategories.includes(fileCategory)) {
     let title: string;
     try {
       title = getTitle(decodeURIComponent(request.headers.get('X-Motivation-Title') ?? ''));
@@ -114,7 +129,7 @@ async function createItem(request: Request, ownerId: string) {
     }
     upload = await readBody(request, maxFileBytes);
     const mediaType = getMediaType(fileCategory, upload);
-    if (!mediaType) throw new RequestError(415, fileCategory === 'video' ? 'Choose an MP4 or WebM video.' : 'Choose an MP3, M4A or WAV song.');
+    if (!mediaType) throw new RequestError(415, formatErrors[fileCategory]);
     item = { id, ownerId, title, category: fileCategory, kind: 'file', mediaType, byteSize: upload.length };
   } else {
     const bytes = await readBody(request, 8192);
@@ -129,13 +144,13 @@ async function createItem(request: Request, ownerId: string) {
     const content = typeof input?.content === 'string' ? input.content.trim() : '';
     if (category === 'affirmation' && content.length > 0 && content.length <= 1000) {
       item = { id, ownerId, title, category, kind: 'text', content };
-    } else if ((category === 'song' || category === 'video') && content.length <= 2000) {
+    } else if (fileCategories.includes(category) && content.length <= 2000) {
       let url: URL | undefined;
       try { url = new URL(content); } catch {}
       if (url?.protocol !== 'https:' || url.username || url.password) throw new RequestError(400, 'Enter a valid HTTPS link.');
       item = { id, ownerId, title, category, kind: 'link', content: url.href };
     } else {
-      throw new RequestError(400, 'Add affirmation text or choose a song or video.');
+      throw new RequestError(400, 'Add affirmation text or choose a song, video or photo.');
     }
   }
 
