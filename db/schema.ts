@@ -3,7 +3,7 @@ import { index, integer, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-c
 export const motivationItems = pgTable('motivation_items', {
   id: uuid().primaryKey(),
   ownerId: text('owner_id').notNull(),
-  category: text({ enum: ['affirmation', 'song', 'video'] }).notNull(),
+  category: text({ enum: ['affirmation', 'song', 'video', 'photo'] }).notNull(),
   kind: text({ enum: ['text', 'link', 'file'] }).notNull(),
   title: text().notNull(),
   content: text(),
