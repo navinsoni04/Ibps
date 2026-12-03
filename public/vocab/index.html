@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#f5f0e7">
   <title>Vocab Lab · Smart Study</title>
   <link rel="stylesheet" href="/study-desk/style.css">
+  <link rel="stylesheet" href="/study-sync.css">
 </head>
 <body class="vocab">
   <div class="shell">
@@ -18,7 +19,8 @@
         <a href="/focus/">Duty Mode</a>
       </nav>
     </header>
-    <main>
+    <section class="study-sync" id="study-sync" aria-label="Progress sync"><strong>Progress sync</strong><span role="status">Account progress check ho raha hai…</span><a href="/motivation/?return=%2Fvocab%2F">Sign in</a></section>
+    <main inert>
       <section class="hero" aria-labelledby="page-title">
         <div class="hero-copy">
           <p class="eyebrow"><span>01</span> English practice desk</p>
@@ -87,10 +89,18 @@
           <a class="text-link" href="https://indianexpress.com/section/opinion/editorials/" target="_blank" rel="noopener noreferrer">Editorial se 5 words nikalo <span aria-hidden="true">↗</span></a>
         </aside>
       </div>
+      <section class="panel practice-history" aria-labelledby="practice-history-title">
+        <header class="panel-head"><h2 id="practice-history-title" tabindex="-1">Practice history</h2></header>
+        <p class="panel-note" id="practice-history-empty">Abhi koi round complete nahi hua.</p>
+        <ul id="practice-history-list"></ul>
+        <button class="button secondary" type="button" id="practice-history-more" hidden>Purane rounds dekho</button>
+      </section>
     </main>
     <footer><span>SMART STUDY / IBPS PO</span><a href="/current-affairs/">Next desk: Current Affairs <span aria-hidden="true">→</span></a></footer>
   </div>
   <script type="module">
+    import { practiceHistory } from '/practice-history.js';
+
     const packs = [
       [
         ['Mitigate','verb','Trees help mitigate the effects of extreme heat.','Asar kam karna','Mitigate the heat: chhaon se garmi kam.','alleviate','aggravate'],
@@ -117,6 +127,7 @@
     const get = id => document.getElementById(id);
     const text = (id, value) => { get(id).textContent = value; };
     const listen = (id, action) => get(id).addEventListener('click', action);
+    const addHistory = practiceHistory('vocab');
     const selected = () => packs[Number(get('pack').value)];
     let queue, missed, position;
     function start(words, focus = true) {
@@ -131,6 +142,7 @@
         get('word-result').hidden = false;
         text('word-score', `${queue.length - missed.length}/${queue.length} words yaad the`);
         text('word-recap', missed.length ? `Phir recall karo: ${missed.map(word => word[0]).join(', ')}.` : 'Sab yaad the! Ab har word ka apna sentence banao.');
+        addHistory(`${get('pack').selectedOptions[0].textContent}: ${get('word-score').textContent}`, get('word-recap').textContent);
         get('review-words').hidden = !missed.length;
         get('word-score').focus();
         return;

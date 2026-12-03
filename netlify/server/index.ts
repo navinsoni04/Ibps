@@ -5,11 +5,13 @@ import { getUser, verifyRequestOrigin } from '@netlify/identity';
 import type { Config, Context } from '@netlify/server';
 import { and, desc, eq, sql } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/netlify-db';
-import { motivationItems, plannerRecallChecks } from '../../db/schema.ts';
+import { accountRecallChecks, motivationItems, plannerRecallChecks, studyAreas, studyProgress } from '../../db/schema.ts';
+import { isDate, isProgress, isRecord } from './study-progress.ts';
 
 const route = '/api/motivation';
 const recallRoute = '/api/planner-recall';
-export const config: Config = { path: ['/api/motivation', '/api/motivation/*', '/api/planner-recall'] };
+const progressRoute = '/api/study-progress';
+export const config: Config = { path: ['/api/motivation', '/api/motivation/*', '/api/planner-recall', '/api/study-progress'] };
 const itemPath = /^\/api\/motivation\/([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})(\/media)?$/;
 
 const maxFileBytes = 20 * 1024 * 1024;
@@ -39,26 +41,59 @@ function json(data: unknown, status = 200) {
 
 async function plannerRecall(request: Request, context: Context, url: URL) {
   const method = request.method;
-  if (!['GET', 'PUT', 'DELETE'].includes(method)) return json({ error: 'Method not allowed.' }, 405);
+  if (!['GET', 'PUT', 'DELETE', 'POST'].includes(method)) return json({ error: 'Method not allowed.' }, 405);
   const fetchSite = request.headers.get('sec-fetch-site');
   if (fetchSite && fetchSite !== 'same-origin') return json({ error: 'Request must come from this site.' }, 403);
+  const expectedOwner = request.headers.get('X-Study-Owner');
+  if (expectedOwner && method !== 'GET') verifyRequestOrigin(request);
+  const ownerId = expectedOwner ? await owner(context) : null;
+  if (expectedOwner && expectedOwner !== (ownerId ?? 'guest')) return json({ error: 'Your session changed.' }, 409);
+
+  const cookieName = 'ibps_recall_browser';
+  const browserId = context.cookies.get(cookieName);
+  const validBrowser = browserId && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(browserId);
+  if (method === 'POST') {
+    if (!ownerId) return json({ error: 'Sign in to import your recall checks.' }, 401);
+    if (validBrowser) {
+      await db().execute(sql`
+        WITH moved AS (
+          DELETE FROM planner_recall_checks WHERE browser_id = ${browserId}::uuid
+          RETURNING plan_start, day, item
+        )
+        INSERT INTO account_recall_checks (owner_id, plan_start, day, item)
+          SELECT ${ownerId}, plan_start, day, item FROM moved ON CONFLICT DO NOTHING
+      `);
+    }
+    return new Response(null, { status: 204, headers: privateHeaders });
+  }
 
   const planStart = url.searchParams.get('start') ?? '';
-  const parsedDate = new Date(`${planStart}T00:00:00Z`);
   const dayParam = url.searchParams.get('day') ?? '';
   const day = Number(dayParam);
   const item = url.searchParams.get('item') ?? '';
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(planStart) || planStart.startsWith('0000') ||
-      !Number.isFinite(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== planStart ||
+  if (!isDate(planStart) ||
       !/^\d{1,3}$/.test(dayParam) || day < 1 || day > 240 ||
       (method !== 'GET' && (!/^(yesterday|today):(c|q|r|e|g|i|english|affairs)$/.test(item) ||
         (day === 1 && item.startsWith('yesterday:'))))) {
     return json({ error: 'Invalid recall checklist.' }, 400);
   }
 
-  const cookieName = 'ibps_recall_browser';
-  const browserId = context.cookies.get(cookieName);
-  if (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(browserId ?? '')) {
+  if (ownerId) {
+    const scope = and(eq(accountRecallChecks.ownerId, ownerId), eq(accountRecallChecks.planStart, planStart),
+      eq(accountRecallChecks.day, day));
+    if (method === 'GET') {
+      const rows = await db().select({ item: accountRecallChecks.item }).from(accountRecallChecks).where(scope);
+      return json(rows.map((row) => row.item));
+    }
+    if (method === 'PUT') {
+      await db().insert(accountRecallChecks).values({ ownerId, planStart, day, item }).onConflictDoNothing();
+    } else {
+      await db().delete(accountRecallChecks).where(and(scope, eq(accountRecallChecks.item, item)));
+    }
+    return new Response(null, { status: 204, headers: privateHeaders });
+  }
+
+  if (!validBrowser) {
     if (method !== 'GET') return json({ error: 'Recall checklist needs a browser cookie.' }, 409);
     context.cookies.set({ name: cookieName, value: randomUUID(), path: recallRoute,
       sameSite: 'Strict', httpOnly: true, secure: url.protocol === 'https:', maxAge: 60 * 60 * 24 * 365 });
@@ -77,6 +112,37 @@ async function plannerRecall(request: Request, context: Context, url: URL) {
     await db().delete(plannerRecallChecks).where(and(scope, eq(plannerRecallChecks.item, item)));
   }
   return new Response(null, { status: 204, headers: privateHeaders });
+}
+
+async function saveStudyProgress(request: Request, context: Context, url: URL) {
+  if (!['GET', 'PUT'].includes(request.method)) return json({ error: 'Method not allowed.' }, 405);
+  if (request.method === 'PUT') verifyRequestOrigin(request);
+  const area = studyAreas.find((area) => area === url.searchParams.get('area'));
+  if (!area) return json({ error: 'Unknown study area.' }, 400);
+  const ownerId = await owner(context);
+  if (!ownerId) return json({ error: 'Sign in to sync your study progress.' }, 401);
+  const scope = and(eq(studyProgress.ownerId, ownerId), eq(studyProgress.area, area));
+  const columns = { state: studyProgress.state, revision: studyProgress.revision };
+  if (request.method === 'GET') {
+    const [saved] = await db().select(columns).from(studyProgress).where(scope);
+    return json({ ownerId, ...(saved ?? { state: null, revision: 0 }) });
+  }
+  if (request.headers.get('X-Study-Owner') !== ownerId) return json({ error: 'Your session changed.' }, 401);
+  const buffer = await readBody(request, 2 * 1024 * 1024);
+  let body: unknown;
+  try { body = JSON.parse(buffer.toString('utf8')); } catch { return json({ error: 'Invalid progress data.' }, 400); }
+  if (!isRecord(body) || typeof body.revision !== 'number' || !Number.isInteger(body.revision) ||
+      body.revision < 0 || body.revision >= 2147483647 || !isProgress(area, body.state)) {
+    return json({ error: 'Invalid progress data.' }, 400);
+  }
+  const { revision, state } = body;
+  const values = { state, revision: revision + 1 };
+  const [written] = revision === 0
+    ? await db().insert(studyProgress).values({ ...values, ownerId, area }).onConflictDoNothing().returning(columns)
+    : await db().update(studyProgress).set(values).where(and(scope, eq(studyProgress.revision, revision))).returning(columns);
+  if (written) return json(written);
+  const [latest] = await db().select(columns).from(studyProgress).where(scope);
+  return json(latest ?? { state: null, revision: 0 }, 409);
 }
 
 async function owner(context: Context) {
@@ -266,12 +332,14 @@ async function serveMedia(request: Request, item: typeof motivationItems.$inferS
 
 export default async function handler(request: Request, context: Context) {
   const url = new URL(request.url);
-  if (url.pathname === recallRoute) {
+  if (url.pathname === recallRoute || url.pathname === progressRoute) {
     try {
-      return await plannerRecall(request, context, url);
-    } catch {
-      console.error('Planner recall request failed.');
-      return json({ error: 'Recall checklist is unavailable. Please try again.' }, 503);
+      return await (url.pathname === recallRoute ? plannerRecall(request, context, url) : saveStudyProgress(request, context, url));
+    } catch (error) {
+      if (error instanceof RequestError) return json({ error: error.message }, error.status);
+      if (error instanceof Error && 'status' in error && error.status === 403) return json({ error: 'Request must come from this site.' }, 403);
+      console.error('Study progress request failed.');
+      return json({ error: 'Study progress is unavailable. Please try again.' }, 503);
     }
   }
   try {

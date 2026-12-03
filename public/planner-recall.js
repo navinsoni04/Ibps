@@ -55,7 +55,7 @@ var PlannerRecall=(function(){
   state.status='loading';
   if(active===state)draw();
   try{
-   var response=await fetch(state.url);
+   var response=await fetch(state.url,{headers:state.headers});
    if(!response.ok)throw new Error();
    var items=await response.json();
    if(!Array.isArray(items))throw new Error();
@@ -71,9 +71,27 @@ var PlannerRecall=(function(){
   var query=new URLSearchParams({start:start,day:day}).toString();
   active=days.get(query);
   if(active){draw();return;}
-  active={url:'/api/planner-recall?'+query,checked:new Set(),pending:new Map(),errors:new Set()};
+  active={url:'/api/planner-recall?'+query,headers:{'X-Study-Owner':owner},query:query,checked:new Set(),pending:new Map(),errors:new Set()};
   days.set(query,active);
   load(active);
+ }
+
+ var owner='guest';
+ function setOwner(accountId){
+  var next=accountId||'guest';
+  if(next===owner)return;
+  owner=next;
+  days.clear();
+  active=null;
+ }
+
+ async function importBrowser(accountId){
+  var response=await fetch('/api/planner-recall',{method:'POST',headers:{'X-Study-Owner':accountId},signal:AbortSignal.timeout(12000)});
+  if(!response.ok)throw new Error();
+  var query=active&&new URLSearchParams(active.query);
+  days.clear();
+  active=null;
+  if(query)mount(query.get('start'),query.get('day'));
  }
 
  root.addEventListener('click',function(event){
@@ -89,7 +107,7 @@ var PlannerRecall=(function(){
   state.pending.set(key,checked);
   draw();
   try{
-   var response=await fetch(state.url+'&item='+encodeURIComponent(key),{method:checked?'PUT':'DELETE'});
+   var response=await fetch(state.url+'&item='+encodeURIComponent(key),{method:checked?'PUT':'DELETE',headers:state.headers});
    if(!response.ok)throw new Error();
    if(checked)state.checked.add(key);
    else state.checked.delete(key);
@@ -101,5 +119,5 @@ var PlannerRecall=(function(){
   }
  });
 
- return {card:card,mount:mount,morningMinutes:morningMinutes};
+ return {card:card,mount:mount,morningMinutes:morningMinutes,setOwner:setOwner,importBrowser:importBrowser};
 })();

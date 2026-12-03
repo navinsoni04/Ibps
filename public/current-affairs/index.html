@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#f5f0e7">
   <title>Current Affairs Desk · Smart Study</title>
   <link rel="stylesheet" href="/study-desk/style.css">
+  <link rel="stylesheet" href="/study-sync.css">
 </head>
 <body class="affairs">
   <div class="shell">
@@ -18,7 +19,8 @@
         <a href="/focus/">Duty Mode</a>
       </nav>
     </header>
-    <main>
+    <section class="study-sync" id="study-sync" aria-label="Progress sync"><strong>Progress sync</strong><span role="status">Account progress check ho raha hai…</span><a href="/motivation/?return=%2Fcurrent-affairs%2F">Sign in</a></section>
+    <main inert>
       <section class="hero" aria-labelledby="page-title">
         <div class="hero-copy">
           <p class="eyebrow"><span>02</span> GA / Banking practice desk</p>
@@ -97,7 +99,7 @@
         <div>
           <p class="eyebrow">5W note maker</p>
           <h2 id="worksheet-title">Khabar ko recall slip banao.</h2>
-          <p>Headline ko 5 chhote clues mein todo. Slip copy karke apni notebook mein rakho; yahan draft save nahi hota.</p>
+          <p>Headline ko 5 chhote clues mein todo. Jo slip banao, woh yahan history mein milegi. Draft save nahi hota.</p>
         </div>
         <form id="note-form">
           <div class="note-grid">
@@ -116,10 +118,18 @@
           <p id="note-status" role="status"></p>
         </form>
       </section>
+      <section class="panel practice-history" aria-labelledby="practice-history-title">
+        <header class="panel-head"><h2 id="practice-history-title" tabindex="-1">Quiz aur revision history</h2></header>
+        <p class="panel-note" id="practice-history-empty">Abhi koi quiz complete ya revision slip nahi bani.</p>
+        <ul id="practice-history-list"></ul>
+        <button class="button secondary" type="button" id="practice-history-more" hidden>Purani entries dekho</button>
+      </section>
     </main>
     <footer><span>SMART STUDY / IBPS PO</span><a href="/vocab/">Next desk: Vocab Lab <span aria-hidden="true">→</span></a></footer>
   </div>
   <script type="module">
+    import { practiceHistory } from '/practice-history.js';
+
     const rbi = 'https://rbi.org.in/scripts/BS_PressReleaseDisplay.aspx';
     const pib = 'https://www.pib.gov.in/AllRelease.aspx?lang=1&reg=3';
     const cpi = 'https://esankhyiki.mospi.gov.in/catalogue-main/catalogue?product=CPI';
@@ -133,6 +143,7 @@
     const get = id => document.getElementById(id);
     const text = (id, value) => { get(id).textContent = value; };
     const listen = (id, action) => get(id).addEventListener('click', action);
+    const addHistory = practiceHistory('current-affairs');
     function element(tag, value, className) {
       const node = document.createElement(tag);
       if (value) node.textContent = value;
@@ -205,6 +216,7 @@
       get('quiz-result').hidden = false;
       text('quiz-score', `${queue.length - missed.length}/${queue.length} sahi`);
       text('quiz-recap', missed.length ? `Dobara dekho: ${missed.map(brief => brief[1]).join(', ')}.` : 'Sab sahi! Ab source desk se ek nayi khabar uthao.');
+      addHistory(`Recall quiz: ${get('quiz-score').textContent}`, get('quiz-recap').textContent);
       get('review-quiz').hidden = !missed.length;
       get('quiz-score').focus();
     });
@@ -221,6 +233,7 @@
         return;
       }
       get('slip-text').value = ['Who', 'What', 'Where', 'When', 'Why'].map(label => `${label}: ${fields.get(label.toLowerCase()).trim() || '—'}`).join('\n');
+      addHistory(`Revision slip: ${fields.get('who').trim()}`, get('slip-text').value);
       get('note-slip').hidden = false;
       text('note-status', 'Revision slip taiyar hai.');
     });

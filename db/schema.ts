@@ -1,4 +1,4 @@
-import { date, index, integer, pgTable, primaryKey, smallint, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { date, index, integer, jsonb, pgTable, primaryKey, smallint, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 
 export const motivationItems = pgTable('motivation_items', {
   id: uuid().primaryKey(),
@@ -18,3 +18,19 @@ export const plannerRecallChecks = pgTable('planner_recall_checks', {
   day: smallint().notNull(),
   item: text().notNull(),
 }, (table) => [primaryKey({ columns: [table.browserId, table.planStart, table.day, table.item] })]);
+
+export const studyAreas = ['planner', 'focus', 'learn-ai', 'vocab', 'current-affairs'] as const;
+
+export const studyProgress = pgTable('study_progress', {
+  ownerId: text('owner_id').notNull(),
+  area: text({ enum: studyAreas }).notNull(),
+  state: jsonb().$type<Record<string, unknown>>().notNull(),
+  revision: integer().notNull(),
+}, (table) => [primaryKey({ columns: [table.ownerId, table.area] })]);
+
+export const accountRecallChecks = pgTable('account_recall_checks', {
+  ownerId: text('owner_id').notNull(),
+  planStart: date('plan_start').notNull(),
+  day: smallint().notNull(),
+  item: text().notNull(),
+}, (table) => [primaryKey({ columns: [table.ownerId, table.planStart, table.day, table.item] })]);

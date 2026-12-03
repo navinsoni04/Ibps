@@ -2,8 +2,7 @@
   'use strict';
   var KEY = 'learnai';
   var state = { done: {} };
-  try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved && saved.done) state.done = saved.done; } catch (e) {}
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  var save = function () {};
 
   var list = document.getElementById('chapter-list');
   var filters = document.getElementById('part-filters');
@@ -148,7 +147,18 @@
   window.addEventListener('hashchange', function () { if (location.hash.indexOf('#ch-') === 0) openChapter(location.hash.slice(1), true); });
 
   renderFilters();
-  render();
-  updateProgress();
-  if (location.hash.indexOf('#ch-') === 0) openChapter(location.hash.slice(1), true);
+  var panel = document.getElementById('study-sync');
+  import('/study-sync.js').then(function (sync) {
+    save = sync.connectStudySync({ area: 'learn-ai', key: KEY, panel: panel, region: document.querySelector('main'),
+      snapshot: function () { return state; },
+      apply: function (data) {
+        state.done = data?.done ?? {};
+        render();
+        updateProgress();
+        if (location.hash.indexOf('#ch-') === 0) openChapter(location.hash.slice(1), false);
+      },
+    });
+  }).catch(function () {
+    panel.querySelector('[role="status"]').textContent = 'Progress sync load nahi hua. Page reload karke dobara try karo.';
+  });
 })();
