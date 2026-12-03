@@ -1,3 +1,5 @@
+import { connectStudySync, readCache, writeCache } from '/study-sync.js';
+
 const KEY = 'dutydesk';
 const $ = (id) => document.getElementById(id);
 
@@ -35,30 +37,27 @@ function dayKey(date) {
 }
 const todayKey = () => dayKey(new Date());
 
-function load() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(KEY));
-    if (saved && typeof saved === 'object') return saved;
-  } catch {}
-  return {};
+function defaults() {
+  return { days: {}, parked: [], rules: defaultRules.map((r) => r.slice()), minutes: 45, strict: true, active: null };
 }
 
-const S = { days: {}, parked: [], rules: defaultRules.map((r) => r.slice()), minutes: 45, strict: true, active: null, ...load() };
-if (!Array.isArray(S.rules) || S.rules.length !== 3) S.rules = defaultRules.map((r) => r.slice());
-if (!Array.isArray(S.parked)) S.parked = [];
+const S = defaults();
+let saveProgress = () => {};
+let sessionScope;
+
+function snapshot(data = S) {
+  const { days, parked, rules, minutes, strict } = { ...defaults(), ...data };
+  return { days, parked, rules, minutes, strict };
+}
 
 function save() {
-  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {}
+  if (sessionScope) writeCache(`duty-active:${sessionScope}`, S.active, 'sessionStorage');
+  saveProgress();
 }
 
 function day(key = todayKey()) {
   S.days[key] ??= { focus: 0, sessions: 0, quits: 0, distractions: [], routine: {} };
   return S.days[key];
-}
-
-function pruneDays() {
-  const cutoff = dayKey(new Date(Date.now() - 60 * 86400000));
-  for (const key of Object.keys(S.days)) if (key < cutoff) delete S.days[key];
 }
 
 function routineDone(entry) {
@@ -281,10 +280,13 @@ function updateChecks() {
   $('check-count').textContent = `${checks.filter((c) => c.checked).length}/${checks.length}`;
 }
 
-function initSetup() {
+function applySettings() {
   const radio = setupForm.querySelector(`input[name="minutes"][value="${S.minutes}"]`) ?? setupForm.querySelector('input[name="minutes"][value="45"]');
   radio.checked = true;
   $('strict').checked = S.strict !== false;
+}
+
+function initSetup() {
   $('strict').addEventListener('change', () => { S.strict = $('strict').checked; save(); });
   checks.forEach((c) => c.addEventListener('change', updateChecks));
   updateChecks();
@@ -630,15 +632,8 @@ $('duty-park').addEventListener('submit', (event) => {
   if (parkThought($('duty-park-input'))) $('rule-card').textContent = 'Park ho gaya. Break mein dekhenge. Ab wapas task pe.';
 });
 
-pruneDays();
-save();
-initSetup();
-buildReasons();
-renderRules();
-renderParked();
-renderAll();
-
-if (S.active) {
+function resumeDuty() {
+  if (!S.active) return;
   openScreen();
   const active = S.active;
   let away = 0;
@@ -651,3 +646,23 @@ if (S.active) {
   runDuty();
   if (S.active && away >= 3000) askWhyAway(away);
 }
+
+initSetup();
+buildReasons();
+saveProgress = connectStudySync({
+  area: 'focus', key: KEY, panel: $('study-sync'), region: document.querySelector('main'),
+  snapshot, guestSnapshot: () => S, importState: snapshot,
+  apply(data, ownerId) {
+    const firstOpen = sessionScope === undefined;
+    const active = firstOpen ? (ownerId ? readCache(`duty-active:${ownerId}`, 'sessionStorage') : data?.active) : S.active;
+    sessionScope = ownerId;
+    Object.assign(S, snapshot(data), { active: active ?? null });
+    if (!Array.isArray(S.rules) || S.rules.length !== 3) S.rules = defaults().rules;
+    if (!Array.isArray(S.parked)) S.parked = [];
+    applySettings();
+    renderRules();
+    renderParked();
+    renderAll();
+    if (firstOpen) resumeDuty();
+  },
+});

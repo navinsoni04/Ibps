@@ -1,0 +1,29 @@
+.study-sync {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .5rem 1rem;
+  margin: 0 0 1rem;
+  padding: .8rem 1rem;
+  border: 1px solid currentColor;
+  border-radius: .75rem;
+  font-size: .875rem;
+}
+.study-sync strong { white-space: nowrap; }
+.study-sync [role="status"] { flex: 1 1 12rem; }
+.study-sync [hidden] { display: none; }
+.study-sync button, .study-sync a {
+  font: inherit;
+  font-weight: 650;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+.study-sync button { background: none; border: 0; cursor: pointer; padding: .2em 0; }
+.study-sync button:disabled { opacity: .55; cursor: wait; }
+.practice-history { margin-top: 1rem; }
+.practice-history ul { list-style: none; margin: 0; padding: 0; }
+.practice-history li { padding: .75rem 1.35rem; border-bottom: 1px solid var(--line); }
+.practice-history summary { cursor: pointer; font-weight: 650; }
+.practice-history details p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.practice-history > .button { margin: .75rem 1.35rem; }

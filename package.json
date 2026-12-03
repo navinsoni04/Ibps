@@ -6,7 +6,7 @@
     "node": ">=24"
   },
   "scripts": {
-    "prepare:site": "mkdir -p dist && cp -R public/. dist/ && cp index.html 'IBPS PO 8-Month Planner.html' 'IBPS PO 8-Month Planner.md' dist/ && esbuild src/motivation.js --bundle --minify --outfile=dist/motivation/app.js"
+    "prepare:site": "mkdir -p dist && cp -R public/. dist/ && cp index.html 'IBPS PO 8-Month Planner.html' 'IBPS PO 8-Month Planner.md' dist/ && esbuild src/motivation.js --bundle --minify --outfile=dist/motivation/app.js && esbuild src/study-sync.js --bundle --minify --format=esm --outfile=dist/study-sync.js"
   },
   "dependencies": {
     "@netlify/blobs": "^11.1.12",

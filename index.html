@@ -6,6 +6,7 @@
 <title>IBPS PO 8-Month Planner</title>
 <link rel="stylesheet" href="/planner.css">
 <link rel="stylesheet" href="/skill-practice.css">
+<link rel="stylesheet" href="/study-sync.css">
 </head>
 <body>
 <div class="shell">
@@ -42,12 +43,13 @@
   </div>
  </section>
 
+ <section class="study-sync" id="study-sync" aria-label="Progress sync"><strong>Progress sync</strong><span role="status">Account progress check ho raha hai…</span><a href="/motivation/?return=%2F">Sign in</a></section>
  <nav class="tabs" aria-label="Planner sections">
   <button id="t0" type="button">Aaj</button><button id="t1" type="button">Plan</button><button id="t6" type="button">Syllabus</button><button id="t2" type="button">Progress</button><button id="t4" type="button">Log</button><button id="t5" type="button">Mentor</button><button id="t3" type="button">Setup</button>
  </nav>
 
  <div class="workspace">
-  <main id="v" aria-label="Planner workspace"></main>
+  <main id="v" aria-label="Planner workspace" inert></main>
   <aside class="study-tools" aria-labelledby="tools-title">
    <p class="eyebrow section-kicker">Practice desk</p>
    <h2 id="tools-title">Study tools</h2>
@@ -69,9 +71,9 @@
 <script>
 if(/^#(?:confirmation_token|recovery_token)=/.test(location.hash)) location.replace('/motivation/'+location.hash);
 var TOT=240;
-var S={start:'',hours:8,weak:[],done:{},mocks:[],errs:[],dbt:[]};
-try{var x=localStorage.getItem('ibpsplan');if(x)S=Object.assign(S,JSON.parse(x))}catch(e){}
-function save(){try{localStorage.setItem('ibpsplan',JSON.stringify(S))}catch(e){}}
+function defaultProgress(){return {start:'',hours:8,weak:[],done:{},mocks:[],errs:[],dbt:[]}}
+var S=defaultProgress();
+var save=function(){};
 var NM={q:'Quant',r:'Reasoning',e:'English',g:'GA / Banking',c:'Calculation'};
 var ENGLISH_DAILY='Editorial ya Nimisha Bansal Ma’am ki Perfection Class — dono mein se ek compulsory.';
 var ENGLISH_ROUTINE='Editorial: main idea, tone aur 5 words nikalo. Perfection Class: lesson ke sawal khud attempt karo aur 1 galti note karo.';
@@ -419,7 +421,7 @@ function setup(){
  [6,7,8,9,10].forEach(function(x){h+='<option value="'+x+'"'+(S.hours==x?' selected':'')+'>'+x+' ghante'+(x==8?' (recommended)':'')+'</option>'});
  h+='</select></div></div><fieldset><legend>Weak subjects <span>(inko extra time milega)</span></legend><div class="chips">';
  ['q','r','e','g','c'].forEach(function(k){h+='<label><input type="checkbox" class="wk" value="'+k+'"'+(S.weak.indexOf(k)>=0?' checked':'')+'>'+NM[k]+'</label>'});
- h+='</div></fieldset><label for="why">Meri wajah <span>(optional)</span></label><input type="text" id="why" value="'+esc(S.why||'')+'" placeholder="Jaise: Maa-papa ke liye"><div class="setup-actions"><button class="btn" type="submit">Plan banao <span aria-hidden="true">→</span></button><small class="sub">Progress isi browser mein save hota hai.</small></div></form></section>';
+ h+='</div></fieldset><label for="why">Meri wajah <span>(optional)</span></label><input type="text" id="why" value="'+esc(S.why||'')+'" placeholder="Jaise: Maa-papa ke liye"><div class="setup-actions"><button class="btn" type="submit">Plan banao <span aria-hidden="true">→</span></button></div></form></section>';
  v.innerHTML=h;
 }
 function sv(){
@@ -430,8 +432,19 @@ function sv(){
  save();VD=cur();tab=0;show();
 }
 for(var i=0;i<7;i++)(function(i){document.getElementById('t'+i).onclick=function(){tab=i;show()}})(i);
-if(S.start)VD=cur();else tab=3;
-show();
+function applyProgress(data,ownerId){
+ S=Object.assign(defaultProgress(),data);
+ PlannerRecall.setOwner(ownerId);
+ VD=S.start?cur():1;
+ tab=S.start?0:3;
+ show();
+}
+import('/study-sync.js').then(function(sync){
+ save=sync.connectStudySync({area:'planner',key:'ibpsplan',panel:document.getElementById('study-sync'),region:v,
+  snapshot:function(){return S},apply:applyProgress,importRecall:PlannerRecall.importBrowser});
+}).catch(function(){
+ document.querySelector('#study-sync [role="status"]').textContent='Progress sync load nahi hua. Page reload karke dobara try karo.';
+});
 </script>
 </body>
 </html>

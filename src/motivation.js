@@ -4,6 +4,8 @@ import {
 
 const byId = (id) => document.getElementById(id);
 const apiPath = '/api/motivation';
+const returnTarget = new URLSearchParams(location.search).get('return');
+const returnToStudy = ['/', '/focus/', '/learn-ai/', '/vocab/', '/current-affairs/'].includes(returnTarget) ? returnTarget : null;
 const maxFileBytes = 20 * 1024 * 1024;
 const categories = {
   affirmation: { label: 'Affirmation', mark: '✦', plural: 'affirmations' },
@@ -63,12 +65,12 @@ function setAuthMode(mode) {
   byId('auth-alternate').textContent = mode === 'login' ? 'Create an account' : 'Back to sign in';
   byId('auth-recover').hidden = mode !== 'login';
   authSubmit.textContent = { login: 'Sign in', signup: 'Create account', recover: 'Send reset link', reset: 'Save new password' }[mode];
-  byId('auth-title').textContent = { login: 'Make this shelf yours.', signup: 'Create your account.', recover: 'Reset your password.', reset: 'Choose a new password.' }[mode];
+  byId('auth-title').textContent = { login: returnToStudy ? 'Sign in to sync your progress.' : 'Make this shelf yours.', signup: 'Create your account.', recover: 'Reset your password.', reset: 'Choose a new password.' }[mode];
   const description = byId('auth-description');
   description.lang = mode === 'login' ? 'hi-Latn' : 'en';
   description.textContent = {
-    login: 'Sign in karo aur apni shelf kisi bhi device par kholo. Jo save karoge, woh sirf tumhe dikhega.',
-    signup: 'Use your email to keep your shelf private and open it on any device.',
+    login: returnToStudy ? 'Apna study progress account mein save karo aur kisi bhi device par wapas kholo.' : 'Sign in karo aur apni shelf kisi bhi device par kholo. Jo save karoge, woh sirf tumhe dikhega.',
+    signup: 'Use your email to keep your study progress and Motivation shelf private.',
     recover: 'Enter your account email to receive a password reset link.',
     reset: 'Use at least eight characters for your new password.',
   }[mode];
@@ -91,6 +93,10 @@ function showAuth(text = '', error = false) {
 }
 
 function showLibrary() {
+  if (returnToStudy) {
+    location.replace(returnToStudy);
+    return;
+  }
   authForm.reset();
   byId('account').hidden = true;
   library.hidden = false;
