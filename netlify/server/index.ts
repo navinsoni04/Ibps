@@ -5,10 +5,11 @@ import { getUser, verifyRequestOrigin } from '@netlify/identity';
 import type { Config, Context } from '@netlify/server';
 import { and, desc, eq, sql } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/netlify-db';
-import { motivationItems } from '../../db/schema.ts';
+import { motivationItems, plannerRecallChecks } from '../../db/schema.ts';
 
 const route = '/api/motivation';
-export const config: Config = { path: ['/api/motivation', '/api/motivation/*'] };
+const recallRoute = '/api/planner-recall';
+export const config: Config = { path: ['/api/motivation', '/api/motivation/*', '/api/planner-recall'] };
 const itemPath = /^\/api\/motivation\/([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})(\/media)?$/;
 
 const maxFileBytes = 20 * 1024 * 1024;
@@ -34,6 +35,48 @@ class RequestError extends Error {
 
 function json(data: unknown, status = 200) {
   return Response.json(data, { status, headers: privateHeaders });
+}
+
+async function plannerRecall(request: Request, context: Context, url: URL) {
+  const method = request.method;
+  if (!['GET', 'PUT', 'DELETE'].includes(method)) return json({ error: 'Method not allowed.' }, 405);
+  const fetchSite = request.headers.get('sec-fetch-site');
+  if (fetchSite && fetchSite !== 'same-origin') return json({ error: 'Request must come from this site.' }, 403);
+
+  const planStart = url.searchParams.get('start') ?? '';
+  const parsedDate = new Date(`${planStart}T00:00:00Z`);
+  const dayParam = url.searchParams.get('day') ?? '';
+  const day = Number(dayParam);
+  const item = url.searchParams.get('item') ?? '';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(planStart) || planStart.startsWith('0000') ||
+      !Number.isFinite(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== planStart ||
+      !/^\d{1,3}$/.test(dayParam) || day < 1 || day > 240 ||
+      (method !== 'GET' && (!/^(yesterday|today):(c|q|r|e|g|i|english|affairs)$/.test(item) ||
+        (day === 1 && item.startsWith('yesterday:'))))) {
+    return json({ error: 'Invalid recall checklist.' }, 400);
+  }
+
+  const cookieName = 'ibps_recall_browser';
+  const browserId = context.cookies.get(cookieName);
+  if (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(browserId ?? '')) {
+    if (method !== 'GET') return json({ error: 'Recall checklist needs a browser cookie.' }, 409);
+    context.cookies.set({ name: cookieName, value: randomUUID(), path: recallRoute,
+      sameSite: 'Strict', httpOnly: true, secure: url.protocol === 'https:', maxAge: 60 * 60 * 24 * 365 });
+    return json([]);
+  }
+
+  const scope = and(eq(plannerRecallChecks.browserId, browserId), eq(plannerRecallChecks.planStart, planStart),
+    eq(plannerRecallChecks.day, day));
+  if (method === 'GET') {
+    const rows = await db().select({ item: plannerRecallChecks.item }).from(plannerRecallChecks).where(scope);
+    return json(rows.map((row) => row.item));
+  }
+  if (method === 'PUT') {
+    await db().insert(plannerRecallChecks).values({ browserId, planStart, day, item }).onConflictDoNothing();
+  } else {
+    await db().delete(plannerRecallChecks).where(and(scope, eq(plannerRecallChecks.item, item)));
+  }
+  return new Response(null, { status: 204, headers: privateHeaders });
 }
 
 async function owner(context: Context) {
@@ -222,8 +265,17 @@ async function serveMedia(request: Request, item: typeof motivationItems.$inferS
 }
 
 export default async function handler(request: Request, context: Context) {
+  const url = new URL(request.url);
+  if (url.pathname === recallRoute) {
+    try {
+      return await plannerRecall(request, context, url);
+    } catch {
+      console.error('Planner recall request failed.');
+      return json({ error: 'Recall checklist is unavailable. Please try again.' }, 503);
+    }
+  }
   try {
-    const path = new URL(request.url).pathname;
+    const path = url.pathname;
     const match = itemPath.exec(path);
     if (path !== route && !match) return json({ error: 'Not found.' }, 404);
     if (request.method === 'POST' || request.method === 'DELETE') verifyRequestOrigin(request);

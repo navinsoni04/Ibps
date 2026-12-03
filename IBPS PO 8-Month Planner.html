@@ -65,6 +65,7 @@
 <div id="toast" role="status"></div>
 
 <script src="/skill-practice.js"></script>
+<script src="/planner-recall.js"></script>
 <script>
 if(/^#(?:confirmation_token|recovery_token)=/.test(location.hash)) location.replace('/motivation/'+location.hash);
 var TOT=240;
@@ -238,13 +239,12 @@ function plan(d){
  S.weak.forEach(function(k){sp[k]*=1.25});
  var sum=0;for(var k in sp)sum+=sp[k];
  var due=dueR(d),rcm=Math.min(60,(due.am.length+due.pm.length)*3),amm=due.am.length?Math.max(10,Math.round(rcm/2)):0,pmm=15+rcm-amm;
- var mk=mockFor(d),out=[],tid=[],rvm=p==4?90:30,ex=amm+pmm+rvm+(w==0?90:0)+(d%30==0?180:0),mins=Math.max(tot-ex,120),today=[];
+ var mk=mockFor(d),out=[],rvm=p==4?90:30,ex=amm+pmm+rvm+(d>1?PlannerRecall.morningMinutes:0)+(w==0?90:0)+(d%30==0?180:0),mins=Math.max(tot-ex,120);
  if(mk){out.push({id:'m',s:'MOCK',t:mk.t,x:mk.m?'Analysis ke liye +60 min: galat sawal, time-waste, weak topic note karo':'',m:mk.m+(mk.m?60:0),rc:!mk.m?{h:'Exam se pehle',p:GN.rest}:mk.t.indexOf('Descriptive')==0?{h:'Letter + Essay',p:RN['Descriptive: Letter and Essay']}:{h:'Mock strategy',p:GN.m}});mins=Math.max(tot-ex-mk.m-60,120)}
  ['c','q','r','e','g'].forEach(function(k){
   var m=Math.round(mins*sp[k]/sum/5)*5,tx,t=k=='c'?null:topicOn(d,k),info='',ci=(d+w)%CALC.length;
   if(k=='c'){tx=CALC[ci]+(p>=2?' (timer ke saath)':'')}
   else{
-   today.push(t.n);tid.push(t.id);
    var nf=p==0&&d<=FEND?' (Din '+(d-t.a+1)+'/'+(t.b-t.a+1)+')':'';
    info=' | PYQ: '+FL[t.f]+' ('+t.q+') | Level: '+LV[t.l];
    if(p==0&&d<=FEND)tx=(d==t.a?'Naya topic, concept + 25 Qs: ':d==t.b?'Topic ke PYQs (2019-2025) solve karo: ':'Practice 30 Qs (PYQ level): ')+t.n+nf;
@@ -264,7 +264,7 @@ function plan(d){
  if(d%30==0)out.push({id:'mm',s:'REVISION',t:'Monthly mega revision: pichle 30 din ke topics, formulas aur current affairs ka monthly PDF',x:'180 min',m:180,rc:{h:'Monthly revision',p:GN.mm}});
  out.push({id:'rv',s:'REVISION',t:'Roz ki revision: Error notebook + formula sheet + current affairs notes',x:rvm+' min',m:rvm,rc:{h:'Roz ki revision',p:GN.rv}});
  if(due.am.length)out.unshift({id:'am',s:'SUBAH RECALL',t:'25x Recall: har topic bina dekhe blank page par likho (formula, steps, 1 PYQ example). Phir notes se check karo.',x:rl(due.am).join('<br>'),m:amm,rl:due.am.map(function(x){return x[0]})});
- out.push({id:'pm',s:'RAAT RECALL',t:'Active Recall: aaj ke topics + neeche wale topics bina dekhe likho. Jo yaad na aaye, usse mark karo.',x:['Aaj: '+today.join(', ')].concat(rl(due.pm)).join('<br>'),m:pmm,rl:tid.concat(due.pm.map(function(x){return x[0]}).filter(function(i){return tid.indexOf(i)<0}))});
+ out.push({id:'pm',s:'RAAT RECALL',t:'Active Recall: neeche Aaj ke topics checklist use karo'+(due.pm.length?' aur ye 25x recall topics bhi revise karo.':'.'),x:rl(due.pm).join('<br>'),m:pmm,rl:due.pm.map(function(x){return x[0]})});
  return out;
 }
 function dayNo(){var a=new Date(S.start+'T00:00:00'),b=new Date();b.setHours(0,0,0,0);return Math.round((b-a)/864e5)+1}
@@ -292,6 +292,7 @@ function today(){
  pl.forEach(function(t){if(S.done[d+t.id])dn++});
  var P=PH[ph(d)];
  h+='<section class="card day-card"><div class="day-head"><div><p class="eyebrow section-kicker">Daily study plan</p><h2>Din '+d+' <span>/ '+TOT+'</span></h2><p class="sub">'+fmt(dt(d))+'</p></div><div class="nav"><button type="button" aria-label="Pichhla din" onclick="VD=Math.max(1,VD-1);show()"'+(d==1?' disabled':'')+'>&larr;</button><button type="button" aria-label="Agla din" onclick="nx()"'+(d==TOT?' disabled':'')+'>&rarr;</button></div></div><div class="chips"><span class="pill">'+P.n+'</span><span class="pill">'+S.hours+' hrs target</span></div><p class="sub day-note">'+P.d+'</p></section>';
+ h+=PlannerRecall.card('yesterday',d,d>1?plan(d-1):[]);
  h+=skillDayCard(d,pl);
  var du=due().length;if(du)h+='<div class="card day-alert"><b>'+du+' galat sawal aaj revise karne hain</b> <small class="sub">(Log tab &rarr; Error notebook)</small></div>';
  h+='<section class="card target-card"><div class="target-head"><h2>Aaj ka target</h2><span class="pill">'+dn+' / '+pl.length+' tasks</span></div><progress class="bar" aria-label="Aaj ke tasks complete" value="'+dn+'" max="'+pl.length+'"></progress>';
@@ -302,14 +303,17 @@ function today(){
   h+=rcBox(t);
  });
  h+='</section>';
+ h+=PlannerRecall.card('today',d,pl);
  h+=(dayComplete(d)?(d>=TOT?'<div class="card day-card"><b>Plan poora! Shabaash!</b></div>':'<button class="btn next-day" onclick="nx()">Din '+d+' poora! Agle din par jao <span aria-hidden="true">→</span></button>'):'<div class="card day-alert"><b>Aaj ke '+(pl.length-dn)+' tasks baaki hain.</b> Saare tasks tick karte hi agla din khul jaayega.</div>');
  h+=motCard(d);
  var lag=dayNo()-cur();if(lag>0)h+='<div class="sub">Calendar se '+lag+' din peeche ho. Roz thoda extra karke catch-up karo.</div>';
  h+='<button class="btn btn-secondary" onclick="VD=cur();show()">Mere current din par jao</button>';
  v.innerHTML=h;
+ PlannerRecall.mount(S.start,d);
 }
 function planTab(){
  var h='<div class="card"><h2>Roz ka compulsory English block</h2><p>'+ENGLISH_DAILY+'</p><div class="sub">'+ENGLISH_ROUTINE+' Iske saath us din ka English topic bhi practice karo.</div><div class="routine-links" style="margin-left:0">'+ENGLISH_LINKS+'</div></div>';
+ h+='<div class="card recall-card"><h2>Roz ka active recall routine</h2><p class="sub"><b>Subah:</b> Din 2 se nayi padhai se pehle 10 min kal ke complete topics yaad karo. <b>Raat:</b> 15 min aaj ke topics recall karo. Aaj tab mein bina notes dekhe yaad karo, notes se milao aur har topic ka alag tick lagao. Ye checklists 25x Recall se alag hain.</p></div>';
  h+=skillRoadmapCard();
  PH.forEach(function(p,i){
   h+='<div class="card"><h2>'+p.n+'</h2><div class="sub">Din '+p.a+'-'+p.b+' ('+fmt(dt(p.a))+' se '+fmt(dt(p.b))+')<br>'+p.d+'</div>';

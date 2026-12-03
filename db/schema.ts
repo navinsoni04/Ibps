@@ -1,4 +1,4 @@
-import { index, integer, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { date, index, integer, pgTable, primaryKey, smallint, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 
 export const motivationItems = pgTable('motivation_items', {
   id: uuid().primaryKey(),
@@ -11,3 +11,10 @@ export const motivationItems = pgTable('motivation_items', {
   byteSize: integer('byte_size'),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
 }, (table) => [index('motivation_items_owner_created_idx').on(table.ownerId, table.createdAt)]);
+
+export const plannerRecallChecks = pgTable('planner_recall_checks', {
+  browserId: uuid('browser_id').notNull(),
+  planStart: date('plan_start').notNull(),
+  day: smallint().notNull(),
+  item: text().notNull(),
+}, (table) => [primaryKey({ columns: [table.browserId, table.planStart, table.day, table.item] })]);
