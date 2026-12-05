@@ -43,6 +43,32 @@
   </div>
  </section>
 
+ <section class="daily-request" id="daily-request" data-theme="saffron" aria-labelledby="daily-request-title">
+  <figure class="request-art">
+   <svg aria-hidden="true" viewBox="0 0 200 200" fill="none" focusable="false">
+    <circle class="req-glow" cx="100" cy="96" r="78"/>
+    <g class="req-rays" stroke-width="3" stroke-linecap="round"><path d="M100 4v12M34 30l9 8M166 30l-9 8M12 92h12M188 92h-12M28 150l10-6M172 150l-10-6"/></g>
+    <g class="req-sparks"><path d="m46 58 3 7 7 3-7 3-3 7-3-7-7-3 7-3zM154 52l2.4 5.6 5.6 2.4-5.6 2.4-2.4 5.6-2.4-5.6-5.6-2.4 5.6-2.4z"/><path d="M150 108c3-5 10-3 9 3-1 4-9 9-9 9s-8-5-9-9c-1-6 6-8 9-3z"/></g>
+    <g class="req-hand" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+     <path d="M100 22c-7 0-11 6-12 14l-4 34c-1 8-5 14-10 20l-12 16c-8 10-10 22-6 34l10 18 34 6z"/>
+     <path d="M100 22c7 0 11 6 12 14l4 34c1 8 5 14 10 20l12 16c8 10 10 22 6 34l-10 18-34 6z"/>
+    </g>
+    <g class="req-lines" stroke-width="2" stroke-linecap="round"><path d="M100 26v136M94 34l-3 40M89 48l-3 34M106 34l3 40M111 48l3 34M98 88c-8 4-12 14-10 25 1 8 6 12 12 12M102 88c8 4 12 14 10 25-1 8-6 12-12 12"/></g>
+    <g class="req-cuff" stroke-width="2.6" stroke-linejoin="round"><path d="M56 140l44 24v26l-54-24zM144 140l-44 24v26l54-24z"/></g>
+   </svg>
+   <figcaption class="request-plea">Plz Ghar mt jao plz jao to 2 din me aa jao</figcaption>
+  </figure>
+  <div class="request-copy">
+   <p class="eyebrow request-kicker"><span data-request-date>Aaj</span> <span aria-hidden="true">·</span> <span data-request-time>Aaj ki request</span></p>
+   <h2 id="daily-request-title"><span aria-hidden="true">🙏 </span><span data-request-title>Ghar mat jao, please.</span></h2>
+   <p class="request-line" data-request-line>Kursi pe baithe raho. PO ki kursi isi kursi se milti hai.</p>
+   <div class="request-actions">
+    <button type="button" class="request-btn" data-request-promise>🙏 Theek hai, aaj target poora karke hi uthna hai</button>
+    <p class="request-status" data-request-status role="status">Roz ek naya message aur naya rang.</p>
+   </div>
+  </div>
+ </section>
+
  <section class="study-sync" id="study-sync" aria-label="Progress sync"><strong>Progress sync</strong><span role="status">Account progress check ho raha hai…</span><a href="/motivation/?return=%2F">Sign in</a></section>
  <nav class="tabs" aria-label="Planner sections">
   <button id="t0" type="button">Aaj</button><button id="t1" type="button">Plan</button><button id="t6" type="button">Syllabus</button><button id="t2" type="button">Progress</button><button id="t4" type="button">Log</button><button id="t5" type="button">Mentor</button><button id="t3" type="button">Setup</button>
@@ -68,6 +94,7 @@
 
 <script src="/skill-practice.js"></script>
 <script src="/planner-recall.js"></script>
+<script src="/daily-request.js" defer></script>
 <script>
 if(/^#(?:confirmation_token|recovery_token)=/.test(location.hash)) location.replace('/motivation/'+location.hash);
 var TOT=240;
