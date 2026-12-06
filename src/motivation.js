@@ -231,24 +231,40 @@ function renderItem(item) {
   if (item.kind === 'text') card.append(element('p', 'affirmation', item.content));
   else if (item.category === 'photo') card.append(renderPhoto(item, card));
   else if (item.kind === 'link') {
-    const link = element('a', 'text-button media-action', 'Open saved link ↗');
+    const link = element('a', 'text-button media-action', item.category === 'video' ? 'Watch at source ↗' : 'Open saved link ↗');
     link.href = item.content;
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
     card.append(link);
-  } else {
-    const media = element(item.category === 'song' ? 'audio' : 'video');
-    media.controls = true;
-    media.preload = 'none';
-    media.playsInline = true;
-    media.src = `${apiPath}/${item.id}/media`;
-    media.setAttribute('aria-label', item.title);
-    media.addEventListener('error', () => {
-      card.append(element('p', 'message error', 'Can’t play this file. Try reloading or uploading a different format.'));
+  } else if (item.category === 'video') {
+    const play = element('button', 'text-button media-action', 'Play uploaded video');
+    play.type = 'button';
+    play.setAttribute('aria-label', `Play uploaded video: ${item.title}`);
+    play.addEventListener('click', () => {
+      const video = createPlayer(item, card);
+      play.replaceWith(video);
+      video.focus();
+      void video.play().catch(() => {});
     }, { once: true });
-    card.append(media);
+    card.append(play);
+  } else {
+    card.append(createPlayer(item, card));
   }
   return card;
+}
+
+function createPlayer(item, card) {
+  const media = element(item.category === 'video' ? 'video' : 'audio');
+  media.controls = true;
+  media.preload = 'none';
+  media.playsInline = true;
+  media.tabIndex = 0;
+  media.setAttribute('aria-label', item.title);
+  media.addEventListener('error', () => {
+    card.append(element('p', 'message error', 'Can’t play this file. Try reloading or uploading a different format.'));
+  }, { once: true });
+  media.src = `${apiPath}/${item.id}/media`;
+  return media;
 }
 
 function renderPhoto(item, card) {
@@ -295,6 +311,7 @@ function syncEditor() {
   const isText = category === 'affirmation';
   const isLink = !isText && sourceField.value === 'link';
   const isFile = !isText && !isLink;
+  const isVideo = category === 'video';
   const fields = [
     [affirmationField, byId('text-row'), isText],
     [linkField, byId('link-row'), isLink],
@@ -306,17 +323,26 @@ function syncEditor() {
     field.required = active;
   }
   byId('source-row').hidden = isText;
+  byId('video-link-help').hidden = !isVideo;
+  if (isVideo) linkField.setAttribute('aria-describedby', 'video-link-help');
+  else linkField.removeAttribute('aria-describedby');
   if (isFile) {
     fileField.accept = categories[category].formats;
-    byId('file-help').textContent = `${categories[category].hint} · Max 20 MB. For larger files, save a link instead.`;
+    const hint = isVideo ? 'Uploaded videos use site bandwidth each time they’re streamed. Save a link for clips you replay often.' : 'For larger files, save a link instead.';
+    byId('file-help').textContent = `${categories[category].hint} · Max 20 MB. ${hint}`;
   }
+}
+
+function selectDefaultSource() {
+  sourceField.value = categoryField.value === 'video' ? 'link' : 'file';
+  syncEditor();
 }
 
 function openEditor() {
   itemForm.reset();
   categoryField.value = filter === 'all' ? 'affirmation' : filter;
   message('item-message', '');
-  syncEditor();
+  selectDefaultSource();
   editor.showModal();
 }
 
@@ -361,7 +387,7 @@ itemForm.addEventListener('submit', async (event) => {
 
 editor.addEventListener('cancel', (event) => { if (saveItem.disabled) event.preventDefault(); });
 byId('close-editor').addEventListener('click', () => editor.close());
-categoryField.addEventListener('change', () => { fileField.value = ''; syncEditor(); });
+categoryField.addEventListener('change', () => { fileField.value = ''; selectDefaultSource(); });
 sourceField.addEventListener('change', syncEditor);
 byId('add').addEventListener('click', openEditor);
 byId('retry').addEventListener('click', loadItems);

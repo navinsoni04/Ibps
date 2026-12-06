@@ -104,11 +104,11 @@
       <label id="text-row">Affirmation <textarea id="affirmation" rows="3" maxlength="1000" placeholder="I can take it one step at a time."></textarea></label>
       <label id="source-row" hidden>Save as
         <select id="source" name="source">
-          <option value="file">Upload a file</option>
           <option value="link">Save a link</option>
+          <option value="file">Upload a file</option>
         </select>
       </label>
-      <label id="link-row" hidden>HTTPS link <input id="link" type="url" maxlength="2000" placeholder="https://…"></label>
+      <label id="link-row" hidden>HTTPS link <input id="link" type="url" maxlength="2000" placeholder="https://…"><small id="video-link-help" hidden>Recommended for videos. Use a link from YouTube or another host so the shelf saves only the link, not the video file.</small></label>
       <label id="file-row" hidden>Choose file <input id="file" type="file" aria-describedby="file-help"><small id="file-help"></small></label>
       <p class="message" id="item-message" role="status"></p>
       <button class="primary" id="save-item" type="submit">Save to shelf</button>
