@@ -334,3 +334,6 @@ details summary { padding: .4rem 0; font-weight: 700; cursor: pointer; }
 .footer-banner img { display: block; width: 100%; height: auto; }
 .top-banner { margin: 0 0 1.25rem; overflow: hidden; border: 1px solid var(--bd); border-radius: 1.2rem; box-shadow: var(--shadow); background: #0d1520; }
 .top-banner img { display: block; width: 100%; height: auto; }
+.after-footer-banner { margin: 0 0 1.5rem; overflow: hidden; border: 1px solid var(--bd); border-radius: 1rem; box-shadow: var(--shadow); background: #0b1230; }
+.after-footer-banner a { display: block; }
+.after-footer-banner img { display: block; width: 100%; height: auto; }
