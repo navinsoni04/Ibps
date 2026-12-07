@@ -7,6 +7,8 @@ const apiPath = '/api/motivation';
 const returnTarget = new URLSearchParams(location.search).get('return');
 const returnToStudy = ['/', '/focus/', '/learn-ai/', '/vocab/', '/current-affairs/'].includes(returnTarget) ? returnTarget : null;
 const maxFileBytes = 20 * 1024 * 1024;
+const maxReplayBytes = 2 * maxFileBytes;
+const replayFiles = new Map();
 const categories = {
   affirmation: { label: 'Affirmation', mark: '✦', plural: 'affirmations' },
   song: { label: 'Song', mark: '♫', plural: 'songs', formats: '.mp3,.m4a,.wav', hint: 'MP3, M4A, or WAV' },
@@ -35,6 +37,37 @@ let filter = 'all';
 let items = [];
 let loadSequence = 0;
 let loaded = false;
+let shelfSession = 0;
+let activePlayback;
+
+function rememberFile(id, file) {
+  replayFiles.delete(id);
+  if (!file.size || file.size > maxFileBytes) return;
+  replayFiles.set(id, file);
+  let size = [...replayFiles.values()].reduce((total, entry) => total + entry.size, 0);
+  for (const [oldestId, oldestFile] of replayFiles) {
+    if (size <= maxReplayBytes) break;
+    replayFiles.delete(oldestId);
+    size -= oldestFile.size;
+  }
+}
+
+function stopPlayback() {
+  if (!activePlayback) return;
+  const { controller, player, url, button, status } = activePlayback;
+  activePlayback = undefined;
+  controller.abort();
+  if (player) {
+    player.pause();
+    player.removeAttribute('src');
+    player.load();
+    player.remove();
+    URL.revokeObjectURL(url);
+  }
+  button.hidden = false;
+  button.disabled = false;
+  status.textContent = '';
+}
 
 function message(id, text, error = false) {
   const target = byId(id);
@@ -78,7 +111,10 @@ function setAuthMode(mode) {
 }
 
 function showAuth(text = '', error = false) {
+  shelfSession++;
   loadSequence++;
+  stopPlayback();
+  replayFiles.clear();
   items = [];
   loaded = false;
   itemsGrid.replaceChildren();
@@ -202,6 +238,7 @@ function setFilter(next) {
 }
 
 function renderItems() {
+  stopPlayback();
   const visible = filter === 'all' ? items : items.filter((item) => item.category === filter);
   if (!visible.length) {
     const empty = element('div', 'empty panel');
@@ -231,40 +268,74 @@ function renderItem(item) {
   if (item.kind === 'text') card.append(element('p', 'affirmation', item.content));
   else if (item.category === 'photo') card.append(renderPhoto(item, card));
   else if (item.kind === 'link') {
-    const link = element('a', 'text-button media-action', item.category === 'video' ? 'Watch at source ↗' : 'Open saved link ↗');
+    const link = element('a', 'text-button media-action', item.category === 'video' ? 'Watch at source ↗' : 'Listen at source ↗');
     link.href = item.content;
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
     card.append(link);
-  } else if (item.category === 'video') {
-    const play = element('button', 'text-button media-action', 'Play uploaded video');
-    play.type = 'button';
-    play.setAttribute('aria-label', `Play uploaded video: ${item.title}`);
-    play.addEventListener('click', () => {
-      const video = createPlayer(item, card);
-      play.replaceWith(video);
-      video.focus();
-      void video.play().catch(() => {});
-    }, { once: true });
-    card.append(play);
   } else {
-    card.append(createPlayer(item, card));
+    const play = element('button', 'text-button media-action', `Play uploaded ${item.category}`);
+    const status = element('p', 'message');
+    status.setAttribute('role', 'status');
+    play.type = 'button';
+    play.setAttribute('aria-label', `Play uploaded ${item.category}: ${item.title}`);
+    play.addEventListener('click', () => playFile(item, play, status));
+    card.append(play, status);
   }
   return card;
 }
 
-function createPlayer(item, card) {
-  const media = element(item.category === 'video' ? 'video' : 'audio');
-  media.controls = true;
-  media.preload = 'none';
-  media.playsInline = true;
-  media.tabIndex = 0;
-  media.setAttribute('aria-label', item.title);
-  media.addEventListener('error', () => {
-    card.append(element('p', 'message error', 'Can’t play this file. Try reloading or uploading a different format.'));
-  }, { once: true });
-  media.src = `${apiPath}/${item.id}/media`;
-  return media;
+async function playFile(item, button, status) {
+  stopPlayback();
+  const controller = new AbortController();
+  const playback = { controller, button, status };
+  activePlayback = playback;
+  button.disabled = true;
+  status.classList.remove('error');
+  try {
+    let file = replayFiles.get(item.id);
+    if (!file) {
+      status.textContent = 'Downloading once for replay in this tab…';
+      const response = await fetch(`${apiPath}/${item.id}/media`, {
+        credentials: 'same-origin', cache: 'no-store', signal: controller.signal,
+      });
+      if (controller.signal.aborted) return;
+      if (response.status === 401) {
+        showAuth('Sign in again to open your shelf.', true);
+        return;
+      }
+      if (!response.ok) throw new Error('Media download failed.');
+      file = await response.blob();
+      if (controller.signal.aborted) return;
+      if (!file.size) throw new Error('The media file is empty.');
+    }
+    rememberFile(item.id, file);
+    const player = element(item.category === 'video' ? 'video' : 'audio');
+    playback.player = player;
+    playback.url = URL.createObjectURL(file);
+    player.controls = true;
+    player.playsInline = true;
+    player.tabIndex = 0;
+    player.setAttribute('aria-label', item.title);
+    player.addEventListener('error', () => {
+      if (activePlayback !== playback) return;
+      replayFiles.delete(item.id);
+      stopPlayback();
+      status.classList.add('error');
+      status.textContent = 'Can’t play this file. Try again or upload a different format.';
+    });
+    player.src = playback.url;
+    button.hidden = true;
+    button.after(player);
+    status.textContent = 'Ready in this tab. Use the player controls to replay.';
+    player.focus();
+    void player.play().catch(() => {});
+  } catch {
+    if (activePlayback !== playback) return;
+    stopPlayback();
+    status.classList.add('error');
+    status.textContent = 'Couldn’t download this file. Try playing it again.';
+  }
 }
 
 function renderPhoto(item, card) {
@@ -292,9 +363,12 @@ function renderPhoto(item, card) {
 
 async function removeItem(item, button) {
   if (!window.confirm(`Remove “${item.title}” from your shelf?`)) return;
+  const session = shelfSession;
   button.disabled = true;
   try {
     await api(`/${item.id}`, { method: 'DELETE' });
+    if (session !== shelfSession) return;
+    replayFiles.delete(item.id);
     items = items.filter((entry) => entry.id !== item.id);
     renderItems();
     message('library-status', 'Removed from your shelf.');
@@ -323,18 +397,19 @@ function syncEditor() {
     field.required = active;
   }
   byId('source-row').hidden = isText;
-  byId('video-link-help').hidden = !isVideo;
-  if (isVideo) linkField.setAttribute('aria-describedby', 'video-link-help');
+  const isPlayable = isVideo || category === 'song';
+  byId('media-link-help').hidden = !isPlayable;
+  if (isPlayable) linkField.setAttribute('aria-describedby', 'media-link-help');
   else linkField.removeAttribute('aria-describedby');
   if (isFile) {
     fileField.accept = categories[category].formats;
-    const hint = isVideo ? 'Uploaded videos use site bandwidth each time they’re streamed. Save a link for clips you replay often.' : 'For larger files, save a link instead.';
+    const hint = isPlayable ? 'Uploads use site storage and bandwidth. Save a link when the file is already online.' : 'For larger files, save a link instead.';
     byId('file-help').textContent = `${categories[category].hint} · Max 20 MB. ${hint}`;
   }
 }
 
 function selectDefaultSource() {
-  sourceField.value = categoryField.value === 'video' ? 'link' : 'file';
+  sourceField.value = categoryField.value === 'photo' ? 'file' : 'link';
   syncEditor();
 }
 
@@ -351,9 +426,10 @@ itemForm.addEventListener('submit', async (event) => {
   const title = itemForm.elements.title.value.trim();
   const category = categoryField.value;
   const uploading = category !== 'affirmation' && sourceField.value === 'file';
+  const file = uploading ? fileField.files[0] : null;
+  const session = shelfSession;
   let options;
   if (uploading) {
-    const file = fileField.files[0];
     if (!file?.size || file.size > maxFileBytes) {
       message('item-message', 'Choose a file under 20 MB, or save a link instead.', true);
       return;
@@ -368,7 +444,11 @@ itemForm.addEventListener('submit', async (event) => {
   message('item-message', uploading ? 'Uploading… keep this tab open.' : 'Saving to your shelf…');
   try {
     const saved = await api('', options);
+    if (session !== shelfSession) return;
     if (!saved?.id) throw new Error('The item couldn’t be saved. Please try again.');
+    if (file && saved.mediaType && ['song', 'video'].includes(saved.category)) {
+      rememberFile(saved.id, file.slice(0, file.size, saved.mediaType));
+    }
     editor.close();
     if (loaded) {
       items.unshift(saved);

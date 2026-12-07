@@ -71,6 +71,7 @@
         <div><p class="eyebrow"><span aria-hidden="true">◇</span> YOUR PRIVATE COLLECTION</p><h2 id="library-title">On your shelf</h2></div>
         <button class="primary" id="add" type="button"><span aria-hidden="true">＋</span> Add to shelf</button>
       </div>
+      <p class="shelf-tip">Save songs and videos as links to play them at the source. Uploaded files load only when you press Play, and recent downloads can be replayed in this tab.</p>
       <div class="filters" id="filters" role="group" aria-label="Filter shelf">
         <button type="button" data-filter="all" aria-pressed="true">All</button>
         <button type="button" data-filter="affirmation" aria-pressed="false">Affirmations</button>
@@ -108,7 +109,7 @@
           <option value="file">Upload a file</option>
         </select>
       </label>
-      <label id="link-row" hidden>HTTPS link <input id="link" type="url" maxlength="2000" placeholder="https://…"><small id="video-link-help" hidden>Recommended for videos. Use a link from YouTube or another host so the shelf saves only the link, not the video file.</small></label>
+      <label id="link-row" hidden>HTTPS link <input id="link" type="url" maxlength="2000" placeholder="https://…"><small id="media-link-help" hidden>Recommended for songs and videos. Paste a link from YouTube or another host. The shelf saves only the link; playback happens at the source.</small></label>
       <label id="file-row" hidden>Choose file <input id="file" type="file" aria-describedby="file-help"><small id="file-help"></small></label>
       <p class="message" id="item-message" role="status"></p>
       <button class="primary" id="save-item" type="submit">Save to shelf</button>
