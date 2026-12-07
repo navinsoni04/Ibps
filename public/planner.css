@@ -57,7 +57,7 @@ input[type="checkbox"] { accent-color: var(--ac); }
 .masthead, .site-footer { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
 .masthead { padding-block: 1rem; }
 .brand { display: inline-flex; align-items: center; gap: .65rem; color: var(--tx); text-decoration: none; font-size: 1rem; }
-.brand svg { flex: none; width: 2.25rem; height: 2.25rem; padding: .1rem; color: var(--lime); background: var(--hero); border-radius: .65rem; }
+.brand img { flex: none; width: 3rem; height: 3rem; object-fit: cover; border-radius: .65rem; }
 .eyebrow { font: 700 .71rem/1.5 var(--mono); letter-spacing: .105em; text-transform: uppercase; }
 .masthead-actions { display: flex; align-items: center; gap: 1rem; }
 .masthead-note { color: var(--mu); white-space: nowrap; }
