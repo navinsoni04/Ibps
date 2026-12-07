@@ -42,6 +42,19 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; padding-block: env(safe-area-inset-top, 0px) env(safe-area-inset-bottom, 0px); }
+/* Full-page meditation background: a fixed layer (works on iOS, unlike background-attachment: fixed) tinted with the theme colour so text stays readable */
+body { position: relative; isolation: isolate; min-height: 100vh; }
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(color-mix(in srgb, var(--bg) 58%, transparent), color-mix(in srgb, var(--bg) 70%, transparent)),
+    url('/images/study-desk-bg.webp') center 30% / cover no-repeat,
+    var(--bg);
+  pointer-events: none;
+}
 button, input, select { font: inherit; }
 button, select, input[type="checkbox"] { cursor: pointer; }
 button, select { color: var(--tx); }
