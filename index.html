@@ -24,6 +24,41 @@
   </div>
  </header>
 
+ <section class="toppers-zone" aria-labelledby="topper-tips-title">
+  <figure class="toppers-photo"><img src="/images/toppers-motivation.webp" width="713" height="1212" decoding="async" alt="Topper Arushi Sharma ki photos ka collage, beech mein likha hai: Chahiye TO AVI PADHO"></figure>
+
+  <article class="topper-slide" id="topper-tips" data-style="chalk">
+   <div class="slide-top">
+    <p class="eyebrow slide-kicker">Toppers ka formula <span aria-hidden="true">·</span> <span data-tips-count>7 points</span></p>
+    <div class="slide-tools">
+     <button type="button" class="slide-btn" data-tips-edit aria-pressed="false">✏️ Edit karo</button>
+    </div>
+   </div>
+   <h2 id="topper-tips-title" class="slide-title" data-tips-title>Time Management Tips — TOPPERS ke</h2>
+   <ol class="slide-points" data-tips-list></ol>
+
+   <div class="slide-editor" data-tips-editor hidden>
+    <label class="slide-field"><span>Slide ka heading</span><input type="text" maxlength="80" data-tips-title-input></label>
+    <div class="slide-field"><span>Slide ka style</span>
+     <div class="slide-styles" role="radiogroup" aria-label="Slide ka style" data-tips-styles>
+      <button type="button" role="radio" data-style-pick="chalk">Chalkboard</button>
+      <button type="button" role="radio" data-style-pick="gold">Golden</button>
+      <button type="button" role="radio" data-style-pick="rose">Rose</button>
+      <button type="button" role="radio" data-style-pick="sky">Sky</button>
+     </div>
+    </div>
+    <p class="slide-help">Har point ke aage emoji badal sakte ho. Kisi shabd ko <code>*star*</code> ke beech likho to woh highlight ho jayega, jaise <code>*45 min*</code>.</p>
+    <ol class="slide-edit-list" data-tips-edit-list></ol>
+    <div class="slide-edit-actions">
+     <button type="button" class="slide-btn is-solid" data-tips-add>＋ Naya point</button>
+     <button type="button" class="slide-btn" data-tips-done>✔ Ho gaya</button>
+     <button type="button" class="slide-btn is-quiet" data-tips-reset>Default points wapas lao</button>
+    </div>
+   </div>
+   <p class="slide-status" role="status" data-tips-status></p>
+  </article>
+ </section>
+
  <figure class="top-banner"><img src="/images/concentration-banner.webp" width="1376" height="768" decoding="async" fetchpriority="high" alt="SBI crack krna h to 1 hour important shiddat. Padhna h to concentration ke sath padho, dikhawa nhi. Aur 15 next 45 me kya padhna h: 45 with full concentration + 15 min planning, mjak nhi. Hint: use regain."></figure>
 
  <section class="hero" aria-labelledby="planner-title">
@@ -98,6 +133,7 @@
 <script src="/skill-practice.js"></script>
 <script src="/planner-recall.js"></script>
 <script src="/daily-request.js" defer></script>
+<script src="/topper-tips.js" defer></script>
 <script>
 if(/^#(?:confirmation_token|recovery_token)=/.test(location.hash)) location.replace('/motivation/'+location.hash);
 var TOT=240;
