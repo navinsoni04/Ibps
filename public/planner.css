@@ -171,6 +171,16 @@ input[type="checkbox"] { accent-color: var(--ac); }
 .day-head h2 span { color: var(--mu); font-size: .55em; }
 .day-card .pill { background: var(--card); }
 .day-note { margin: .5rem 0 0; }
+.routine-motto {
+  margin: .65rem 0 .8rem;
+  padding: clamp(.8rem, 2.8vw, 1.25rem) clamp(.95rem, 3vw, 1.5rem);
+  border-inline-start: .3rem solid #e8b55d;
+  border-radius: .8rem;
+  background: radial-gradient(ellipse at top right, #37563c, transparent 75%), var(--hero);
+  color: var(--hero-ink);
+  font: 500 clamp(1rem, 2.1vw, 1.25rem)/1.6 'Noto Sans Devanagari', 'Nirmala UI', Mangal, sans-serif;
+}
+.routine-motto strong { display: block; margin-top: .15rem; color: #f7ce84; font-size: 1.2em; font-weight: 750; }
 .nav { display: flex; gap: .4rem; }
 .nav button { min-width: 2.75rem; min-height: 2.75rem; padding: .22rem; border: 1px solid var(--bd); border-radius: .65rem; background: var(--card); font-size: 1.2rem; }
 .nav button:hover:not(:disabled) { border-color: var(--ac); }
