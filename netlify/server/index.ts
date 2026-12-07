@@ -276,7 +276,7 @@ async function createItem(request: Request, ownerId: string) {
     if (upload) await files().set(id, new Blob([new Uint8Array(upload)]));
     return result;
   });
-  return json(saved, 201);
+  return json(upload ? { ...saved, mediaType: item.mediaType } : saved, 201);
 }
 
 function parseRange(value: string, size: number) {
