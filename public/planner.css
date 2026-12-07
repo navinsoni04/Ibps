@@ -305,3 +305,9 @@ details summary { padding: .4rem 0; font-weight: 700; cursor: pointer; }
   .daily-request.is-promised .req-hand { animation: req-bow .9s ease-out 1; transform-origin: 50% 90%; transform-box: fill-box; }
   @keyframes req-bow { 40% { transform: rotate(-4deg) translateY(2px); } }
 }
+
+/* Motivational footer banner */
+.footer-banner { flex: 1 1 100%; margin: 0 0 .9rem; overflow: hidden; border: 1px solid var(--bd); border-radius: 1rem; box-shadow: var(--shadow); background: #0b0f1c; }
+.footer-banner img { display: block; width: 100%; height: auto; }
+.top-banner { margin: 0 0 1.25rem; overflow: hidden; border: 1px solid var(--bd); border-radius: 1.2rem; box-shadow: var(--shadow); background: #0d1520; }
+.top-banner img { display: block; width: 100%; height: auto; }
