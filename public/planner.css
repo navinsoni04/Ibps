@@ -337,3 +337,20 @@ details summary { padding: .4rem 0; font-weight: 700; cursor: pointer; }
 .after-footer-banner { margin: 0 0 1.5rem; overflow: hidden; border: 1px solid var(--bd); border-radius: 1rem; box-shadow: var(--shadow); background: #0b1230; }
 .after-footer-banner a { display: block; }
 .after-footer-banner img { display: block; width: 100%; height: auto; }
+
+/* Mera apna plan: user-added tasks beside the default daily plan */
+.own-card { border-inline-start: 3px solid var(--ac); }
+.own-card .target-head .section-kicker { margin-bottom: .2rem; }
+.own-meta { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .55rem; }
+.own-row { display: flex; align-items: flex-start; gap: .5rem; border-top: 1px solid var(--bd); }
+.own-card .own-row .task { flex: 1; min-width: 0; border-top: 0; }
+.own-card .t b { overflow-wrap: anywhere; }
+.own-del { flex: none; margin-top: .65rem; min-height: 2rem; padding: .3rem .7rem; border: 1px solid var(--bd); border-radius: .5rem; background: var(--card); color: var(--mu); font-size: .8rem; font-weight: 700; }
+.own-del:hover, .own-del:focus-visible { border-color: var(--mk); color: var(--mk); }
+.own-empty, .own-next { margin: .3rem 0 0; }
+.own-form { margin-top: .75rem; padding-top: .35rem; border-top: 1px dashed var(--bd); }
+.own-fields { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, .8fr) minmax(0, 1.4fr); gap: 0 .65rem; align-items: end; }
+@media (max-width: 47rem) {
+  .own-fields { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .own-text { grid-column: 1 / -1; }
+}

@@ -17,6 +17,17 @@ const mapOf = (value: unknown, key: (key: string) => boolean, valid: (item: unkn
   isRecord(value) && Object.entries(value).every(([name, item]) => key(name) && valid(item));
 const onlyKeys = (value: Record<string, unknown>, fields: string[]) => Object.keys(value).every((key) => fields.includes(key));
 
+const dayNumber = (value: unknown) => typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 240;
+
+function isOwnTask(item: unknown) {
+  return isRecord(item) && onlyKeys(item, ['id', 't', 'm', 'd', 'x'])
+    && typeof item.id === 'string' && /^[a-z0-9]{1,24}$/.test(item.id)
+    && typeof item.t === 'string' && item.t.trim().length > 0 && item.t.length <= 200
+    && typeof item.m === 'number' && Number.isInteger(item.m) && item.m >= 0 && item.m <= 720
+    && dayNumber(item.d)
+    && mapOf(item.x, (key) => /^[1-9]\d{0,2}$/.test(key) && Number(key) <= 240, tick);
+}
+
 export function isProgress(area: string, value: unknown): value is Record<string, unknown> {
   if (!isRecord(value)) return false;
   if (area === 'vocab' || area === 'current-affairs') {
@@ -29,7 +40,8 @@ export function isProgress(area: string, value: unknown): value is Record<string
     return onlyKeys(value, ['done']) && mapOf(value.done, (key) => /^[a-z0-9][a-z0-9-]{0,79}$/.test(key), tick);
   }
   if (area === 'planner') {
-    return onlyKeys(value, ['start', 'hours', 'why', 'weak', 'done', 'dbt', 'errs', 'mocks'])
+    return onlyKeys(value, ['start', 'hours', 'why', 'weak', 'done', 'dbt', 'errs', 'mocks', 'own'])
+      && (value.own === undefined || (Array.isArray(value.own) && value.own.length <= 200 && value.own.every(isOwnTask)))
       && (value.start === '' || isDate(value.start)) && [6, 7, 8, 9, 10].some((hours) => hours === value.hours)
       && (value.why === undefined || text(value.why)) && arrayOf(value.weak, (item) => typeof item === 'string' && /^[qregc]$/.test(item))
       && mapOf(value.done, (key) => /^\d{1,3}[a-z]{1,4}$/.test(key), tick)
