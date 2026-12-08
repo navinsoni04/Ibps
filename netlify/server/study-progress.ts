@@ -36,6 +36,16 @@ export function isProgress(area: string, value: unknown): value is Record<string
       && typeof entry.label === 'string' && entry.label.length <= 220
       && typeof entry.details === 'string' && entry.details.length <= 1024);
   }
+  if (area === 'videos') {
+    return onlyKeys(value, ['items']) && Array.isArray(value.items) && value.items.length <= 300
+      && value.items.every((item) => isRecord(item) && onlyKeys(item, ['id', 'v', 'title', 'apply', 'seen', 'done', 'time'])
+        && typeof item.id === 'string' && /^[a-z0-9]{1,24}$/.test(item.id)
+        && typeof item.v === 'string' && /^[A-Za-z0-9_-]{11}$/.test(item.v)
+        && typeof item.title === 'string' && item.title.length <= 200
+        && typeof item.apply === 'string' && item.apply.length <= 1000
+        && bool(item.seen) && bool(item.done)
+        && typeof item.time === 'number' && Number.isSafeInteger(item.time) && item.time > 0);
+  }
   if (area === 'learn-ai') {
     return onlyKeys(value, ['done']) && mapOf(value.done, (key) => /^[a-z0-9][a-z0-9-]{0,79}$/.test(key), tick);
   }

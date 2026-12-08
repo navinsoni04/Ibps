@@ -19,7 +19,7 @@ export const plannerRecallChecks = pgTable('planner_recall_checks', {
   item: text().notNull(),
 }, (table) => [primaryKey({ columns: [table.browserId, table.planStart, table.day, table.item] })]);
 
-export const studyAreas = ['planner', 'focus', 'learn-ai', 'vocab', 'current-affairs'] as const;
+export const studyAreas = ['planner', 'focus', 'learn-ai', 'vocab', 'current-affairs', 'videos'] as const;
 
 export const studyProgress = pgTable('study_progress', {
   ownerId: text('owner_id').notNull(),
