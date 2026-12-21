@@ -80,6 +80,39 @@ input[type="checkbox"] { accent-color: var(--ac); }
 .credit-link svg { width: .9rem; height: .9rem; }
 .site-footer { flex-wrap: wrap; margin-top: 1.5rem; padding-block: 1rem 1.4rem; border-top: 1px solid var(--bd); color: var(--mu); font-size: .82rem; }
 
+@font-face {
+  font-family: 'Study Desk Devanagari';
+  src: url('/fonts/noto-sans-devanagari.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400 750;
+  font-display: swap;
+  unicode-range: U+0900-097F, U+200C-200D, U+25CC;
+}
+
+.study-quote {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin: 0 0 1.25rem;
+  padding: clamp(1rem, 3.8vw, 2.65rem);
+  border: 1px solid #5c765f;
+  border-inline-start: .35rem solid #f2c575;
+  border-radius: 1.15rem;
+  background: radial-gradient(ellipse at 100% 0%, #39563e, transparent 78%), #172d23;
+  box-shadow: var(--shadow);
+  color: #fff7e5;
+  font-family: 'Study Desk Devanagari', 'Noto Sans Devanagari', 'Nirmala UI', Mangal, 'Trebuchet MS', sans-serif;
+}
+.study-quote-label { display: flex; align-items: center; gap: .55rem; margin-bottom: .55rem; color: #f2c575; font-size: .9rem; font-weight: 700; }
+.study-quote-label::before { content: ''; inline-size: 1.35rem; block-size: 1px; background: currentColor; }
+.study-quote-mark { position: absolute; inset: -.12em .09em auto auto; z-index: -1; color: #f2c57521; font: 400 clamp(8rem, 24vw, 19rem)/1 var(--display); }
+.study-quote blockquote { max-inline-size: 49rem; margin: 0; }
+.study-quote-lead { font-size: clamp(1.28rem, 3.1vw, 2.45rem); font-weight: 750; line-height: 1.35; text-wrap: pretty; }
+.study-quote-detail { margin-top: .6rem; color: #e5eddf; font-size: clamp(1rem, 1.8vw, 1.22rem); line-height: 1.55; }
+.study-quote-detail strong { color: #fbd794; }
+.study-quote-timer { display: flex; align-items: flex-start; gap: .5rem; width: fit-content; margin-top: .9rem; padding: .4rem .75rem; border-radius: .45rem; background: #f2c575; color: #282718; line-height: 1.5; }
+.study-quote-timer svg { flex: none; margin-top: .12rem; }
+
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(13rem, .52fr);
