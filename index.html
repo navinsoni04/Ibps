@@ -376,9 +376,9 @@ function today(){
  h+=skillDayCard(d,pl);
  var du=due().length;if(du)h+='<div class="card day-alert"><b>'+du+' galat sawal aaj revise karne hain</b> <small class="sub">(Log tab &rarr; Error notebook)</small></div>';
  h+=fireCard(d);
- h+='<section class="card target-card"><div class="target-head"><h2>Aaj ka target</h2><span class="pill">'+dn+' / '+pl.length+' tasks</span></div><progress class="bar" aria-label="Aaj ke tasks complete" value="'+dn+'" max="'+pl.length+'"></progress>';
+ h+='<section class="card target-card daily-target"><div class="target-head"><h2>Aaj ka target</h2><span class="pill">'+dn+' / '+pl.length+' tasks</span></div><progress class="bar" aria-label="Aaj ke tasks complete" value="'+dn+'" max="'+pl.length+'"></progress>';
  pl.forEach(function(t){
-  h+='<div class="task-entry"><label class="task'+(S.done[d+t.id]?' done':'')+'"><input type="checkbox" id="task-'+d+t.id+'" '+(S.done[d+t.id]?'checked':'')+' onchange="toggle('+d+',\''+t.id+'\')"><span class="t"><span class="pill'+(t.id=='m'?' mock':'')+'">'+t.s+'</span><b>'+t.t+'</b><small>'+t.x+'</small></span></label>'+TASK_REMINDERS+'</div>';
+  h+='<div class="task-entry"><label class="task'+(S.done[d+t.id]?' done':'')+'"><input type="checkbox" id="task-'+d+t.id+'" '+(S.done[d+t.id]?'checked':'')+' onchange="toggle('+d+',\''+t.id+'\')"><span class="t"><span class="pill'+(t.id=='m'?' mock':'')+'">'+t.s+'</span><b>'+t.t+'</b><small>'+t.x+'</small></span></label>'+taskReminders(t.id)+'</div>';
   if(t.id=='e')h+='<div class="routine-links">'+ENGLISH_LINKS+'</div>';
   if(t.id=='g')h+='<div class="routine-links"><a href="/current-affairs/">Current Affairs Desk →</a></div>';
   h+=rcBox(t);
@@ -467,7 +467,8 @@ function fireCard(d){
   +'<div class="fire-oaths">'+FIRE_OATHS.map(function(o){return '<blockquote class="fire-oath"><p>'+o+'</p></blockquote>'}).join('')+'</div>'
   +'<p class="fire-quote"><span class="fire-label">आज की आग</span>'+q+'</p>'
   +'<div class="fire-movie"><p class="fire-label"><span aria-hidden="true">🎬</span> फ़िल्मी कहानी · <cite lang="en">'+m[0]+'</cite></p><p>'+m[1]+'</p><p class="fire-lesson">'+m[2]+'</p></div>'
-  +'<button type="button" class="fire-next" onclick="fireNext()"><span aria-hidden="true">🔥</span> और आग लगाओ</button></section>'}
+  +'<div class="fire-actions"><button type="button" class="fire-next" onclick="fireNext()"><span aria-hidden="true">🔥</span> और आग लगाओ</button>'
+  +'<p class="fire-recall-tip" lang="hi-Latn">Naya jo seekha, uski photo le lo. Recall ke waqt kaam aayegi.</p></div></section>'}
 function fireNext(){var el=document.getElementById('fire-card');if(!el)return;FO++;el.outerHTML=fireCard(VD);var b=document.querySelector('#fire-card .fire-next');if(b)b.focus()}
 var MQ=['Aaj ka ek din skip = 8 ghante peeche. Lakhon competitors aaj bhi padh rahe hain.','Jo aaj aaram chunega, wo interview call ka intezaar karega. Jo mehnat chunega, wo joining letter ka.','Sapna wo nahi jo neend mein aaye, sapna wo hai jo neend na aane de. (APJ Abdul Kalam)','Motivation par mat jeeyo, system par jeeyo. Bas aaj ke tasks par tick lagao.','Galti mock mein ho jaye, exam hall mein nahi. Isliye har mock ko asli exam samjho.','8 mahine ki mehnat, poori zindagi ki surakshit naukri. Sauda mehnga nahi hai.','Cut-off sirf ek number hai. Roz ka target poora karo, number khud aa jayega.','Thak gaye ho? Rest lo, quit mat karo.','Aaj ka 1% behtar, 240 din mein bahut bada fark.','Result ke din ya to bahana hoga ya selection. Tum kaunsa chunoge?','Jab man na kare, tab padhna hi asli taakat hai. Aaj wahi din hai.','Topper aur tum mein fark talent ka nahi, roz ke discipline ka hai.'];
 function dd2(d){var p=plan(d);if(!p.length)return false;var n=0;p.forEach(function(t){if(S.done[d+t.id])n++});return n*2>=p.length}
@@ -493,7 +494,7 @@ function ownCard(d){
   h+='<div class="own-meta"><span class="pill">'+dn+' / '+L.length+' tasks</span>'+(mn?'<span class="pill">'+mn+' min</span>':'')+'</div><progress class="bar" aria-label="Apne tasks complete" value="'+dn+'" max="'+L.length+'"></progress>';
   L.forEach(function(o){
    var k='own-'+d+'-'+o.id;
-   h+='<div class="task-entry"><div class="own-row"><label class="task'+(o.x[d]?' done':'')+'"><input type="checkbox" id="'+k+'"'+(o.x[d]?' checked':'')+' onchange="ownTog(\''+o.id+'\','+d+')"><span class="t"><span class="pill">'+(o.d==0?'ROZ':'MERA')+'</span><b>'+esc(o.t)+'</b>'+(o.m?'<small>'+o.m+' min</small>':'')+'</span></label><button type="button" class="own-del" onclick="ownDel(\''+o.id+'\','+d+')" aria-label="Hatao: '+esc(o.t)+'">Hatao</button></div>'+TASK_REMINDERS+'</div>';
+   h+='<div class="task-entry"><div class="own-row"><label class="task'+(o.x[d]?' done':'')+'"><input type="checkbox" id="'+k+'"'+(o.x[d]?' checked':'')+' onchange="ownTog(\''+o.id+'\','+d+')"><span class="t"><span class="pill">'+(o.d==0?'ROZ':'MERA')+'</span><b>'+esc(o.t)+'</b>'+(o.m?'<small>'+o.m+' min</small>':'')+'</span></label><button type="button" class="own-del" onclick="ownDel(\''+o.id+'\','+d+')" aria-label="Hatao: '+esc(o.t)+'">Hatao</button></div>'+taskReminders('personal')+'</div>';
   });
  }else h+='<p class="sub own-empty">Is din ke liye abhi koi apna task nahi hai.</p>';
  if(nx)h+='<p class="sub own-next">Din '+(d+1)+' ke liye '+nx+' task pehle se plan kiye hain.</p>';
