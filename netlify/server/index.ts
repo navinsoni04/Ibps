@@ -11,8 +11,15 @@ import { isDate, isProgress, isRecord } from './study-progress.ts';
 const route = '/api/motivation';
 const recallRoute = '/api/planner-recall';
 const progressRoute = '/api/study-progress';
-export const config: Config = { path: ['/api/motivation', '/api/motivation/*', '/api/planner-recall', '/api/study-progress'] };
+const slidesRoute = '/api/recall-slides';
+export const config: Config = {
+  path: ['/api/motivation', '/api/motivation/*', '/api/planner-recall', '/api/study-progress',
+    '/api/recall-slides', '/api/recall-slides/*'],
+};
 const itemPath = /^\/api\/motivation\/([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})(\/media)?$/;
+const slidePath = /^\/api\/recall-slides\/(\d{13}-[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}\.(webp|jpg))$/;
+const slideCookie = 'ibps_recall_slides';
+const maxSlideBytes = 400 * 1024;
 
 const maxFileBytes = 20 * 1024 * 1024;
 const maxLibraryBytes = 100 * 1024 * 1024;
@@ -224,6 +231,57 @@ function getMediaType(category: FileCategory, bytes: Buffer) {
   return null;
 }
 
+async function recallSlides(request: Request, context: Context, url: URL) {
+  const { method } = request;
+  const fetchSite = request.headers.get('Sec-Fetch-Site');
+  if (fetchSite && !['same-origin', 'none'].includes(fetchSite)) {
+    return json({ error: 'Request must come from this site.' }, 403);
+  }
+  const list = url.pathname === slidesRoute;
+  const match = slidePath.exec(url.pathname);
+  if (!list && !match) return json({ error: 'Slide not found.' }, 404);
+  if (list ? method !== 'GET' : !['GET', 'PUT', 'DELETE'].includes(method)) {
+    return json({ error: 'Method not allowed.' }, 405);
+  }
+  if (method !== 'GET' && fetchSite !== 'same-origin' && request.headers.get('Origin') !== url.origin) {
+    return json({ error: 'Request must come from this site.' }, 403);
+  }
+
+  const browserId = context.cookies.get(slideCookie);
+  if (!browserId || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(browserId)) {
+    if (!list) return json({ error: 'Open your recall slides first.' }, 409);
+    context.cookies.set({ name: slideCookie, value: randomUUID(), path: slidesRoute,
+      sameSite: 'Strict', httpOnly: true, secure: url.protocol === 'https:', maxAge: 60 * 60 * 24 * 365 });
+    return json([]);
+  }
+
+  const store = getStore({ name: 'planner-recall-images', consistency: 'strong' });
+  const prefix = `${browserId}/`;
+  if (!match) {
+    const { blobs } = await store.list({ prefix });
+    return json(blobs.map(({ key }) => key.slice(prefix.length)).sort().reverse());
+  }
+
+  const [, id, extension] = match;
+  const key = prefix + id;
+  const type = extension === 'webp' ? 'image/webp' : 'image/jpeg';
+  if (method === 'GET') {
+    const image = await store.get(key, { type: 'stream' });
+    if (!image) return json({ error: 'Slide not found.' }, 404);
+    return new Response(image, { headers: {
+      ...privateHeaders, 'Content-Type': type, 'Cache-Control': 'private, max-age=86400, immutable', 'Vary': 'Cookie',
+    } });
+  }
+  if (method === 'PUT') {
+    const image = await readBody(request, maxSlideBytes);
+    if (getMediaType('photo', image) !== type) return json({ error: 'Choose a valid photo.' }, 415);
+    await store.set(key, new Uint8Array(image), { onlyIfNew: true });
+  } else {
+    await store.delete(key);
+  }
+  return new Response(null, { status: 204, headers: privateHeaders });
+}
+
 async function createItem(request: Request, ownerId: string) {
   const id = randomUUID();
   let item: typeof motivationItems.$inferInsert;
@@ -332,6 +390,15 @@ async function serveMedia(request: Request, item: typeof motivationItems.$inferS
 
 export default async function handler(request: Request, context: Context) {
   const url = new URL(request.url);
+  if (url.pathname === slidesRoute || url.pathname.startsWith(`${slidesRoute}/`)) {
+    try {
+      return await recallSlides(request, context, url);
+    } catch (error) {
+      if (error instanceof RequestError) return json({ error: error.message }, error.status);
+      console.error('Recall slides request failed.');
+      return json({ error: 'Recall slides are unavailable. Please try again.' }, 503);
+    }
+  }
   if (url.pathname === recallRoute || url.pathname === progressRoute) {
     try {
       return await (url.pathname === recallRoute ? plannerRecall(request, context, url) : saveStudyProgress(request, context, url));
