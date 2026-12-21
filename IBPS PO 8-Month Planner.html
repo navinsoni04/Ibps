@@ -340,7 +340,7 @@ function today(){
  var du=due().length;if(du)h+='<div class="card day-alert"><b>'+du+' galat sawal aaj revise karne hain</b> <small class="sub">(Log tab &rarr; Error notebook)</small></div>';
  h+='<section class="card target-card daily-target"><div class="target-head"><h2>Aaj ka target</h2><span class="pill">'+dn+' / '+pl.length+' tasks</span></div><progress class="bar" aria-label="Aaj ke tasks complete" value="'+dn+'" max="'+pl.length+'"></progress>';
  pl.forEach(function(t){
-  h+='<div class="task-entry"><label class="task'+(S.done[d+t.id]?' done':'')+'"><input type="checkbox" id="task-'+d+t.id+'" '+(S.done[d+t.id]?'checked':'')+' onchange="toggle('+d+',\''+t.id+'\')"><span class="t"><span class="pill'+(t.id=='m'?' mock':'')+'">'+t.s+'</span><b>'+t.t+'</b><small>'+t.x+'</small></span></label>'+taskReminders(t.id)+'</div>';
+  h+='<div class="task-entry">'+taskPrep()+'<label class="task'+(S.done[d+t.id]?' done':'')+'"><input type="checkbox" id="task-'+d+t.id+'" '+(S.done[d+t.id]?'checked':'')+' onchange="toggle('+d+',\''+t.id+'\')"><span class="t"><span class="pill'+(t.id=='m'?' mock':'')+'">'+t.s+'</span><b>'+t.t+'</b><small>'+t.x+'</small></span></label>'+taskReminders(t.id)+'</div>';
   if(t.id=='e')h+='<div class="routine-links">'+ENGLISH_LINKS+'</div>';
   if(t.id=='g')h+='<div class="routine-links"><a href="/current-affairs/">Current Affairs Desk →</a></div>';
   h+=rcBox(t);
