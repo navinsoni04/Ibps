@@ -499,4 +499,12 @@ details summary { padding: .4rem 0; font-weight: 700; cursor: pointer; }
 .recall-slides button:hover:not(:disabled) { border-color: #ffd28a; }
 .recall-slides button:disabled { opacity: .5; }
 .recall-slides .recall-slides-add { background: #ffd28a; border-color: #ffd28a; color: #29180f; }
+.recall-stories { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .75rem; }
+.recall-story { display: flex; flex-direction: column; align-items: flex-start; gap: .75rem; padding: .9rem 1rem; border-radius: .65rem; background: #ffffff0f; }
+.recall-story p { margin: 0; line-height: 1.6; }
+.recall-story .recall-story-kicker { display: flex; justify-content: space-between; gap: .75rem; width: 100%; color: #ffb36b; font-size: .8rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.recall-story h3 { margin: 0; color: #ffd28a; font-size: 1.2rem; line-height: 1.3; }
+.recall-story .recall-story-tag { margin-bottom: .5rem; color: #f1cba9; font-size: .85rem; }
+.recall-story .recall-story-lesson { margin-top: .6rem; color: #ffd28a; }
+.recall-story button { margin-top: auto; }
 .recall-slides :focus-visible { outline: 2px solid #ffd28a; outline-offset: 2px; }

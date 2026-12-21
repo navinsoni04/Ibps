@@ -141,10 +141,10 @@
 <div id="toast" role="status"></div>
 
 <template id="recall-slides-template">
- <details class="card recall-slides" id="recall-slides" lang="hi-Latn">
-  <summary>Recall ki photo slides</summary>
+ <details class="card recall-slides" id="recall-slides" lang="hi-Latn" open>
+  <summary>Recall ki photo aur kahaniyan</summary>
   <div class="recall-slides-body">
-   <p class="recall-slides-note">Jo naya seekha, uski photo jodo. Slides isi browser mein khulengi.</p>
+   <p class="recall-slides-note">Jo naya seekha, uski photo jodo. Photo yahin seedhi khuli dikhegi, sirf isi browser mein.</p>
    <div class="recall-slides-stage" hidden>
     <a data-slide-open target="_blank" rel="noopener" aria-label="Photo bade size mein kholo (naye tab mein)"><img data-slide-image decoding="async" alt=""></a>
     <div class="recall-slides-nav">
@@ -160,6 +160,28 @@
     <button type="button" data-slide-retry hidden>Dobara load karo</button>
    </div>
    <p class="recall-slides-status" data-slide-status role="status"></p>
+   <div class="recall-stories">
+    <article class="recall-story" data-story="success" aria-labelledby="story-success-name">
+     <p class="recall-story-kicker"><span>Success story</span><span data-story-count></span></p>
+     <div aria-live="polite">
+      <h3 id="story-success-name" data-story-name></h3>
+      <p class="recall-story-tag" data-story-tag></p>
+      <p data-story-text></p>
+      <p class="recall-story-lesson"><b>Seekh:</b> <span data-story-lesson></span></p>
+     </div>
+     <button type="button" data-story-next aria-label="Agli success story">Agli kahani →</button>
+    </article>
+    <article class="recall-story" data-story="inspire" aria-labelledby="story-inspire-name">
+     <p class="recall-story-kicker"><span>Inspirational story</span><span data-story-count></span></p>
+     <div aria-live="polite">
+      <h3 id="story-inspire-name" data-story-name></h3>
+      <p class="recall-story-tag" data-story-tag></p>
+      <p data-story-text></p>
+      <p class="recall-story-lesson"><b>Seekh:</b> <span data-story-lesson></span></p>
+     </div>
+     <button type="button" data-story-next aria-label="Agli inspirational story">Agli kahani →</button>
+    </article>
+   </div>
   </div>
  </details>
 </template>
@@ -168,6 +190,7 @@
 <script src="/planner-recall.js"></script>
 <script src="/task-reminders.js"></script>
 <script src="/recall-slides.js"></script>
+<script src="/recall-stories.js"></script>
 <script src="/daily-request.js" defer></script>
 <script src="/topper-tips.js" defer></script>
 <script>

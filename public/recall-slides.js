@@ -174,10 +174,17 @@ const RecallSlides = (() => {
     render();
   }
 
+  // The panel starts open, so wait until it is near the screen before
+  // asking the server for photos. A closed panel is never "near".
+  const nearby = new IntersectionObserver((entries) => {
+    if (!panel.open || !entries.at(-1).isIntersecting) return;
+    nearby.disconnect();
+    void load();
+  }, { rootMargin: '400px 0px' });
+  nearby.observe(panel.querySelector('.recall-slides-body'));
+
   panel.addEventListener('toggle', () => {
-    if (!panel.open) return;
-    if (!slides) void load();
-    else render();
+    if (panel.open && slides) render();
   });
   add.addEventListener('click', () => files.click());
   files.addEventListener('change', upload);
@@ -190,6 +197,7 @@ const RecallSlides = (() => {
   });
 
   return {
+    panel,
     mount(anchor) { anchor.after(panel); },
   };
 })();
