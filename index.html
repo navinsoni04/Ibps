@@ -140,9 +140,34 @@
 </div>
 <div id="toast" role="status"></div>
 
+<template id="recall-slides-template">
+ <details class="card recall-slides" id="recall-slides" lang="hi-Latn">
+  <summary>Recall ki photo slides</summary>
+  <div class="recall-slides-body">
+   <p class="recall-slides-note">Jo naya seekha, uski photo jodo. Slides isi browser mein khulengi.</p>
+   <div class="recall-slides-stage" hidden>
+    <a data-slide-open target="_blank" rel="noopener" aria-label="Photo bade size mein kholo (naye tab mein)"><img data-slide-image decoding="async" alt=""></a>
+    <div class="recall-slides-nav">
+     <button type="button" data-slide-prev>← Pichhli</button>
+     <span data-slide-count aria-live="polite"></span>
+     <button type="button" data-slide-next>Agli →</button>
+    </div>
+   </div>
+   <div class="recall-slides-actions">
+    <input type="file" accept="image/*" data-slide-files multiple hidden>
+    <button type="button" class="recall-slides-add" data-slide-add disabled>+ Photo jodo</button>
+    <button type="button" data-slide-delete hidden>Photo hatao</button>
+    <button type="button" data-slide-retry hidden>Dobara load karo</button>
+   </div>
+   <p class="recall-slides-status" data-slide-status role="status"></p>
+  </div>
+ </details>
+</template>
+
 <script src="/skill-practice.js"></script>
 <script src="/planner-recall.js"></script>
 <script src="/task-reminders.js"></script>
+<script src="/recall-slides.js"></script>
 <script src="/daily-request.js" defer></script>
 <script src="/topper-tips.js" defer></script>
 <script>
@@ -391,6 +416,7 @@ function today(){
  var lag=dayNo()-cur();if(lag>0)h+='<div class="sub">Calendar se '+lag+' din peeche ho. Roz thoda extra karke catch-up karo.</div>';
  h+='<button class="btn btn-secondary" onclick="VD=cur();show()">Mere current din par jao</button>';
  v.innerHTML=h;
+ RecallSlides.mount(document.getElementById('fire-card'));
  PlannerRecall.mount(S.start,d);
 }
 function planTab(){
