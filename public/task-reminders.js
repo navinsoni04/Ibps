@@ -20,3 +20,8 @@ function taskReminders(taskId) {
   <li>Haan toh ${ending} kasam khao?</li>
 </ul>`;
 }
+
+// Har task se pehle dikhne wali line: 5 minute ki planning + deep breathing
+function taskPrep() {
+  return '<p class="task-prep" lang="en"><span class="task-prep-time">5min</span> <span>plan what to do next and prepare content <span class="task-prep-breathe">+ deep breathing</span></span></p>';
+}
