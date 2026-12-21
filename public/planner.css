@@ -423,3 +423,28 @@ details summary { padding: .4rem 0; font-weight: 700; cursor: pointer; }
 .slide-edit-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .slide-status { min-height: 1.2em; margin-top: .6rem; color: var(--sl-ac); font-size: .85rem; }
 @media (max-width: 33rem) { .slide-edit-list li { grid-template-columns: 2.8rem minmax(0, 1fr); } .edit-row-actions { grid-column: 2; } }
+
+/* Josh · Junoon · Aag card, shown above today's routine tasks */
+.fire-card {
+  position: relative;
+  overflow: hidden;
+  border-color: #6b2a1a;
+  background: radial-gradient(ellipse at 100% 0%, #b8461f66, transparent 70%), radial-gradient(ellipse at 0% 100%, #e8b55d33, transparent 65%), #1f1410;
+  color: #fff3e2;
+  font-family: 'Study Desk Devanagari', 'Noto Sans Devanagari', 'Nirmala UI', Mangal, 'Trebuchet MS', sans-serif;
+}
+.fire-card h2, .fire-kicker { font-family: inherit; }
+.fire-card h2 { margin-bottom: .7rem; font-weight: 800; color: #ffd28a; font-size: clamp(1.4rem, 3.6vw, 2rem); }
+.fire-kicker { margin-bottom: .35rem; color: #ff9d5c; font-size: .85rem; letter-spacing: .04em; }
+.fire-oaths { display: grid; gap: .6rem; margin-bottom: .85rem; }
+.fire-oath { margin: 0; padding: .7rem .9rem; border-inline-start: .3rem solid #ff7a3d; border-radius: .7rem; background: #ffffff12; font-size: clamp(1rem, 2.1vw, 1.15rem); font-weight: 600; line-height: 1.65; }
+.fire-oath p { margin: 0; }
+.fire-label { display: block; margin-bottom: .2rem; color: #ffb36b; font-size: .8rem; font-weight: 700; letter-spacing: .03em; }
+.fire-quote { margin: 0 0 .85rem; font-size: clamp(1.1rem, 2.5vw, 1.4rem); font-weight: 700; line-height: 1.5; }
+.fire-movie { padding: .75rem .9rem; border: 1px solid #ffffff26; border-radius: .7rem; background: #00000033; font-size: .95rem; line-height: 1.6; }
+.fire-movie p { margin: 0; }
+.fire-movie cite { color: #fff3e2; font-style: normal; }
+.fire-lesson { margin-top: .4rem !important; color: #ffd28a; font-weight: 700; }
+.fire-next { margin-top: .8rem; min-height: 2.75rem; padding: .45rem 1rem; border: 1px solid #ff9d5c; border-radius: .65rem; background: #ff7a3d; color: #1f1410; font-weight: 800; cursor: pointer; }
+.fire-next:hover { filter: brightness(1.08); }
+.fire-next:focus-visible { outline: 3px solid #ffd28a; outline-offset: 2px; }
