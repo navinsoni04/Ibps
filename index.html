@@ -374,6 +374,7 @@ function today(){
  h+=PlannerRecall.card('yesterday',d,d>1?plan(d-1):[]);
  h+=skillDayCard(d,pl);
  var du=due().length;if(du)h+='<div class="card day-alert"><b>'+du+' galat sawal aaj revise karne hain</b> <small class="sub">(Log tab &rarr; Error notebook)</small></div>';
+ h+=fireCard(d);
  h+='<section class="card target-card"><div class="target-head"><h2>Aaj ka target</h2><span class="pill">'+dn+' / '+pl.length+' tasks</span></div><progress class="bar" aria-label="Aaj ke tasks complete" value="'+dn+'" max="'+pl.length+'"></progress>';
  pl.forEach(function(t){
   h+='<label class="task'+(S.done[d+t.id]?' done':'')+'"><input type="checkbox" id="task-'+d+t.id+'" '+(S.done[d+t.id]?'checked':'')+' onchange="toggle('+d+',\''+t.id+'\')"><span class="t"><span class="pill'+(t.id=='m'?' mock':'')+'">'+t.s+'</span><b>'+t.t+'</b><small>'+t.x+'</small></span></label>';
@@ -445,6 +446,28 @@ function prog(){
  h+='<div class="card"><h2>Mocks</h2><div class="sub">'+md+' / '+ma+' mock tasks complete</div></div>';
  v.innerHTML=h;
 }
+var FIRE_OATHS=['उन 4-5 लोगों का मज़ाक बनाना है जिन्होंने कभी मेरा मज़ाक बना कर रख दिया था। जब न्यूज़ चैनल पर <span lang="en">AIR</span> वाले <span lang="en">UPSC</span> टॉपर का इंटरव्यू आएगा, तब यही बात बोलनी है — ताकि मज़ाक उनका बने। जैसे अंकित और…','तू भोला था रे। जो तुझे इग्नोर करते हैं, <span lang="en">value</span> नहीं देते — अब उनका मुँह भी बंद करना है। अब रोज़ मेहंदी कलमों से लगेगी मेरे हाथों में।'];
+var FIRE_Q=['जिन्होंने हँसी उड़ाई थी, उन्हें तालियाँ बजाने पर मजबूर करना है। जवाब ज़ुबान से नहीं, <span lang="en">result</span> से दूँगा।','शोर मत मचाओ, चुपचाप तैयारी करो — <span lang="en">selection</span> खुद शोर मचा देगा।','जिस दिन <span lang="en">merit list</span> में नाम आएगा, उस दिन रिश्तेदार भी कहेंगे — हमें तो पहले से पता था।','आज जो <span lang="en">reel</span> देख रहा है, कल वो तेरी <span lang="en">success story</span> की <span lang="en">reel</span> देखेगा।','तू थका नहीं है, तू बस रुका है। उठ — अभी तेरा नाम <span lang="en">result</span> में लिखा जाना बाकी है।','लोग कहते थे "तुझसे नहीं होगा"। यही लाइन अब मेरा <span lang="en">alarm</span> है।','नींद तब आएगी जब <span lang="en">joining letter</span> हाथ में होगा। तब तक हर रात किताबों के नाम।','जो आज मुझे <span lang="en">ignore</span> कर रहे हैं, कल मेरी <span lang="en">appointment</span> लेने को <span lang="en">line</span> में खड़े होंगे।','हारना मंज़ूर है, पर बिना लड़े हार मान लेना — कभी नहीं।','मज़ाक उड़ाने वालों की भीड़ होती है, इतिहास अकेले चलने वाले बनाते हैं।','दर्द को ईंधन बना — हर ताना एक और घंटा पढ़ाई।','मेरी चुप्पी को कमज़ोरी मत समझना, ये तूफ़ान से पहले की शांति है।','माँ-बाप की आँखों में जो आँसू आएँ, वो सिर्फ़ खुशी के हों — इसलिए आज का एक भी <span lang="en">task</span> नहीं छूटेगा।','जब सब सो रहे हों, तब पढ़ने वाला ही वो बनता है जिसे सब जानना चाहते हैं।'];
+var FIRE_M=[
+ ['12th Fail','मनोज कुमार शर्मा 12वीं में फेल हुए, आटा चक्की में काम किया, पैसे की तंगी झेली — फिर भी <span lang="en">UPSC</span> नहीं छोड़ा और <span lang="en">IPS</span> बने।','हर बार गिरो तो एक ही शब्द बोलो — <b lang="en">"Restart."</b>'],
+ ['Super 30','आनंद कुमार के गरीब घरों के बच्चे — कोई सब्ज़ी वाले का बेटा, कोई मज़दूर का — <span lang="en">IIT</span> तक पहुँचे।','"अब राजा का बेटा राजा नहीं बनेगा, राजा वही बनेगा जो हक़दार होगा।"'],
+ ['M.S. Dhoni: The Untold Story','खड़गपुर स्टेशन पर <span lang="en">ticket collector</span> की नौकरी करते हुए भी रात को <span lang="en">practice</span> नहीं छोड़ी — और <span lang="en">World Cup</span> जिताने वाले कप्तान बने।','नौकरी, हालात, ताने — कोई भी तुम्हारा सपना नहीं छीन सकता, जब तक तुम खुद न छोड़ो।'],
+ ['The Pursuit of Happyness','क्रिस गार्डनर बेटे के साथ बेघर थे, कभी स्टेशन के <span lang="en">restroom</span> में रात गुज़ारी, बिना सैलरी की <span lang="en">internship</span> की — और करोड़पति <span lang="en">stockbroker</span> बने।','"किसी को ये मत कहने देना कि तुमसे नहीं होगा।"'],
+ ['Bhaag Milkha Bhaag','बँटवारे में परिवार खोया, बचपन में दर-दर भटके — फिर रोज़ की कड़ी <span lang="en">training</span> से "<span lang="en">Flying Sikh</span>" बने।','भागो — तब तक, जब तक लोग पीछे मुड़कर देखना बंद न कर दें।'],
+ ['Chak De! India','जिस टीम को सबने कमज़ोर कहा और जिस कोच को सबने गद्दार कहा, उसी ने <span lang="en">World Cup</span> जीता।','"सत्तर मिनट हैं तुम्हारे पास…" — तुम्हारे पास भी गिने हुए दिन हैं। हर मिनट खेलो।'],
+ ['Rocky','एक हारा हुआ, सबसे <span lang="en">underrated</span> बॉक्सर — जिसे किसी ने मौका नहीं दिया — पूरे दम से लड़ा और आख़िरी राउंड तक खड़ा रहा।','"बात इसकी नहीं कि तुम कितना ज़ोर से मारते हो, बात इसकी है कि कितनी मार खाकर भी आगे बढ़ते हो।"'],
+ ['Sultan','सब कुछ हार चुका पहलवान, ढलती उम्र, लोगों के ताने — फिर भी अखाड़े में लौटा और जीता।','"कोई तुम्हें तब तक नहीं हरा सकता, जब तक तुम खुद से न हार जाओ।"'],
+ ['Dangal','गाँव ने ताने मारे, लड़कियों को कुश्ती? फिर भी रोज़ सुबह की <span lang="en">practice</span> ने गीता-बबीता को <span lang="en">gold medal</span> तक पहुँचाया।','"म्हारी छोरियाँ छोरों से कम हैं के?" — ताने सुनो, फिर <span lang="en">medal</span> से जवाब दो।']
+];
+var FO=0;
+function fireCard(d){
+ var q=FIRE_Q[(d+FO)%FIRE_Q.length],m=FIRE_M[(d+FO)%FIRE_M.length];
+ return '<section class="card fire-card" id="fire-card" lang="hi" aria-labelledby="fire-title"><p class="eyebrow fire-kicker"><span aria-hidden="true">🔥</span> जोश · जुनून · आग</p><h2 id="fire-title">जवाब काम से देना है</h2>'
+  +'<div class="fire-oaths">'+FIRE_OATHS.map(function(o){return '<blockquote class="fire-oath"><p>'+o+'</p></blockquote>'}).join('')+'</div>'
+  +'<p class="fire-quote"><span class="fire-label">आज की आग</span>'+q+'</p>'
+  +'<div class="fire-movie"><p class="fire-label"><span aria-hidden="true">🎬</span> फ़िल्मी कहानी · <cite lang="en">'+m[0]+'</cite></p><p>'+m[1]+'</p><p class="fire-lesson">'+m[2]+'</p></div>'
+  +'<button type="button" class="fire-next" onclick="fireNext()"><span aria-hidden="true">🔥</span> और आग लगाओ</button></section>'}
+function fireNext(){var el=document.getElementById('fire-card');if(!el)return;FO++;el.outerHTML=fireCard(VD);var b=document.querySelector('#fire-card .fire-next');if(b)b.focus()}
 var MQ=['Aaj ka ek din skip = 8 ghante peeche. Lakhon competitors aaj bhi padh rahe hain.','Jo aaj aaram chunega, wo interview call ka intezaar karega. Jo mehnat chunega, wo joining letter ka.','Sapna wo nahi jo neend mein aaye, sapna wo hai jo neend na aane de. (APJ Abdul Kalam)','Motivation par mat jeeyo, system par jeeyo. Bas aaj ke tasks par tick lagao.','Galti mock mein ho jaye, exam hall mein nahi. Isliye har mock ko asli exam samjho.','8 mahine ki mehnat, poori zindagi ki surakshit naukri. Sauda mehnga nahi hai.','Cut-off sirf ek number hai. Roz ka target poora karo, number khud aa jayega.','Thak gaye ho? Rest lo, quit mat karo.','Aaj ka 1% behtar, 240 din mein bahut bada fark.','Result ke din ya to bahana hoga ya selection. Tum kaunsa chunoge?','Jab man na kare, tab padhna hi asli taakat hai. Aaj wahi din hai.','Topper aur tum mein fark talent ka nahi, roz ke discipline ka hai.'];
 function dd2(d){var p=plan(d);if(!p.length)return false;var n=0;p.forEach(function(t){if(S.done[d+t.id])n++});return n*2>=p.length}
 function motCard(d){var f=firstOpen(),st=f-1,hr=0,e=Math.min(TOT,f);
