@@ -27,7 +27,7 @@ var PlannerRecall=(function(){
   html+='<ul class="recall-list">';
   rows.forEach(function(topic){
    html+='<li class="recall-topic"><label><input type="checkbox" data-recall-item="'+slot+':'+topic.id+'" disabled><span><small>'+esc(topic.subject)+'</small><b>'+esc(topic.title)+'</b></span></label>';
-   html+='<details class="recall-notes"><summary>Notes se check karo</summary>'+rcList(topic.notes)+'</details></li>';
+   html+='<details class="recall-notes"'+(RecallNotes.editing(slot,topic.title)?' open':'')+'><summary>Notes se check karo</summary>'+RecallNotes.html(slot,topic.title,topic.notes)+'</details></li>';
   });
   return html+'</ul><p class="sub recall-status" data-recall-status role="status"></p><button class="btn btn-secondary recall-retry" type="button" data-recall-retry hidden>Dobara load karo</button></section>';
  }
