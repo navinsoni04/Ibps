@@ -137,15 +137,40 @@
  </div>
  <footer class="site-footer"><figure class="footer-banner"><picture><source media="(max-width: 900px)" srcset="/images/motivation-bg-small.webp"><img src="/images/motivation-bg.webp" width="1680" height="944" loading="lazy" decoding="async" alt="Hanuman ji can do anything if he remembers his powers, similarly you too should recognize yourself, you can do anything, you can even crack UPSC, you have the ability, be smart and approach smartly whole syllabus AI is helper"></picture></figure><span>IBPS Study Desk</span><span>IBPS prep <span aria-hidden="true">·</span> Daily skill practice</span></footer>
  <figure class="after-footer-banner"><a href="/images/sbi-po-selection.webp" target="_blank" rel="noopener"><picture><source media="(max-width: 700px)" srcset="/images/sbi-po-selection-small.webp"><img src="/images/sbi-po-selection.webp" width="1288" height="718" loading="lazy" decoding="async" alt="SBI PO selection process. Phase I: Preliminary exam, qualifying, 100 marks in 60 minutes: English Language 40 questions, Quantitative Aptitude 30, Reasoning Ability 30, 20 minutes each, no sectional cut-off. Phase II: Mains exam, 230 marks: Reasoning and Computer Aptitude 40 questions 60 marks 50 minutes, Data Analysis and Interpretation 30 questions 60 marks 45 minutes, General, Economy and Banking Awareness 60 questions 60 marks 45 minutes, English Language 40 questions 20 marks 40 minutes, Descriptive Test 3 questions 30 marks 30 minutes; total 173 questions, 230 marks, 3 hours 30 minutes, with sectional and overall cut-offs. Phase III: Psychometric test, Group Exercise 20 marks and Personal Interview 30 marks. Negative marking of one-fourth per wrong answer. Final merit: 75 percent weightage from Mains plus 25 percent from Phase III, normalised to 100 marks. Prepare smart, achieve your goal."></picture></a></figure>
+ <section class="bottom-slides" id="bottom-slides" lang="hi-Latn" aria-labelledby="bottom-slides-title">
+  <div class="bottom-slides-head">
+   <div>
+    <h2 id="bottom-slides-title">Meri photo slides</h2>
+    <p class="bottom-slides-note">Jitni chaho utni photos jodo. Jo photo tum jodoge, woh sirf isi browser mein dikhegi.</p>
+   </div>
+   <input type="file" accept="image/*" data-slide-files multiple hidden>
+   <button type="button" class="bottom-slides-add" data-slide-add disabled>+ Photo jodo</button>
+  </div>
+  <div data-slide-body>
+   <div class="bottom-slides-stage" data-slide-stage hidden>
+    <a data-slide-open target="_blank" rel="noopener" aria-label="Photo bade size mein kholo (naye tab mein)"><img data-slide-image decoding="async" alt=""></a>
+    <div class="bottom-slides-nav">
+     <button type="button" data-slide-prev>← Pichhli</button>
+     <span data-slide-count aria-live="polite"></span>
+     <button type="button" data-slide-next>Agli →</button>
+    </div>
+   </div>
+   <div class="bottom-slides-foot">
+    <p data-slide-status role="status"></p>
+    <button type="button" data-slide-retry hidden>Dobara load karo</button>
+    <button type="button" data-slide-delete hidden>Photo hatao</button>
+   </div>
+  </div>
+ </section>
 </div>
 <div id="toast" role="status"></div>
 
 <template id="recall-slides-template">
  <details class="card recall-slides" id="recall-slides" lang="hi-Latn" open>
   <summary>Recall ki photo aur kahaniyan</summary>
-  <div class="recall-slides-body">
+  <div class="recall-slides-body" data-slide-body>
    <p class="recall-slides-note">Jo naya seekha, uski photo jodo. Photo yahin seedhi khuli dikhegi, sirf isi browser mein.</p>
-   <div class="recall-slides-stage" hidden>
+   <div class="recall-slides-stage" data-slide-stage hidden>
     <a data-slide-open target="_blank" rel="noopener" aria-label="Photo bade size mein kholo (naye tab mein)"><img data-slide-image decoding="async" alt=""></a>
     <div class="recall-slides-nav">
      <button type="button" data-slide-prev>← Pichhli</button>
@@ -190,8 +215,10 @@
 <script src="/recall-notes.js"></script>
 <script src="/planner-recall.js"></script>
 <script src="/task-reminders.js"></script>
+<script src="/photo-slides.js"></script>
 <script src="/recall-slides.js"></script>
 <script src="/recall-stories.js"></script>
+<script src="/bottom-slides.js" defer></script>
 <script src="/daily-request.js" defer></script>
 <script src="/topper-tips.js" defer></script>
 <script>

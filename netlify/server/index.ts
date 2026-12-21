@@ -11,14 +11,18 @@ import { isDate, isProgress, isRecord } from './study-progress.ts';
 const route = '/api/motivation';
 const recallRoute = '/api/planner-recall';
 const progressRoute = '/api/study-progress';
-const slidesRoute = '/api/recall-slides';
+// Each photo slideshow keeps its own cookie and its own blob store.
+const slideshows = [
+  { route: '/api/recall-slides', cookie: 'ibps_recall_slides', store: 'planner-recall-images' },
+  { route: '/api/photo-slides', cookie: 'ibps_photo_slides', store: 'planner-photo-slides' },
+];
+type Slideshow = (typeof slideshows)[number];
 export const config: Config = {
   path: ['/api/motivation', '/api/motivation/*', '/api/planner-recall', '/api/study-progress',
-    '/api/recall-slides', '/api/recall-slides/*'],
+    '/api/recall-slides', '/api/recall-slides/*', '/api/photo-slides', '/api/photo-slides/*'],
 };
 const itemPath = /^\/api\/motivation\/([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})(\/media)?$/;
-const slidePath = /^\/api\/recall-slides\/(\d{13}-[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}\.(webp|jpg))$/;
-const slideCookie = 'ibps_recall_slides';
+const slideFile = /^\/(\d{13}-[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}\.(webp|jpg))$/;
 const maxSlideBytes = 400 * 1024;
 
 const maxFileBytes = 20 * 1024 * 1024;
@@ -231,14 +235,14 @@ function getMediaType(category: FileCategory, bytes: Buffer) {
   return null;
 }
 
-async function recallSlides(request: Request, context: Context, url: URL) {
+async function photoSlides(request: Request, context: Context, url: URL, show: Slideshow) {
   const { method } = request;
   const fetchSite = request.headers.get('Sec-Fetch-Site');
   if (fetchSite && !['same-origin', 'none'].includes(fetchSite)) {
     return json({ error: 'Request must come from this site.' }, 403);
   }
-  const list = url.pathname === slidesRoute;
-  const match = slidePath.exec(url.pathname);
+  const list = url.pathname === show.route;
+  const match = slideFile.exec(url.pathname.slice(show.route.length));
   if (!list && !match) return json({ error: 'Slide not found.' }, 404);
   if (list ? method !== 'GET' : !['GET', 'PUT', 'DELETE'].includes(method)) {
     return json({ error: 'Method not allowed.' }, 405);
@@ -247,15 +251,15 @@ async function recallSlides(request: Request, context: Context, url: URL) {
     return json({ error: 'Request must come from this site.' }, 403);
   }
 
-  const browserId = context.cookies.get(slideCookie);
+  const browserId = context.cookies.get(show.cookie);
   if (!browserId || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(browserId)) {
-    if (!list) return json({ error: 'Open your recall slides first.' }, 409);
-    context.cookies.set({ name: slideCookie, value: randomUUID(), path: slidesRoute,
+    if (!list) return json({ error: 'Open your photo slides first.' }, 409);
+    context.cookies.set({ name: show.cookie, value: randomUUID(), path: show.route,
       sameSite: 'Strict', httpOnly: true, secure: url.protocol === 'https:', maxAge: 60 * 60 * 24 * 365 });
     return json([]);
   }
 
-  const store = getStore({ name: 'planner-recall-images', consistency: 'strong' });
+  const store = getStore({ name: show.store, consistency: 'strong' });
   const prefix = `${browserId}/`;
   if (!match) {
     const { blobs } = await store.list({ prefix });
@@ -390,13 +394,14 @@ async function serveMedia(request: Request, item: typeof motivationItems.$inferS
 
 export default async function handler(request: Request, context: Context) {
   const url = new URL(request.url);
-  if (url.pathname === slidesRoute || url.pathname.startsWith(`${slidesRoute}/`)) {
+  const show = slideshows.find(({ route }) => url.pathname === route || url.pathname.startsWith(`${route}/`));
+  if (show) {
     try {
-      return await recallSlides(request, context, url);
+      return await photoSlides(request, context, url, show);
     } catch (error) {
       if (error instanceof RequestError) return json({ error: error.message }, error.status);
-      console.error('Recall slides request failed.');
-      return json({ error: 'Recall slides are unavailable. Please try again.' }, 503);
+      console.error('Photo slides request failed.');
+      return json({ error: 'Photo slides are unavailable. Please try again.' }, 503);
     }
   }
   if (url.pathname === recallRoute || url.pathname === progressRoute) {
