@@ -14,6 +14,7 @@ function taskReminders(taskId) {
   <li>${phoneReminder}</li>
   <li>Timer lagaya?</li>
   <li>Recall kiya?</li>
+  <li class="task-reminder-photo"><a href="#bottom-slides">📷 Is task ki image lo aur jodo</a></li>
   <li>Kal isme kya karna hai?</li>
   <li>Phone kyun liya?</li>
   <li>Sirf padhoge na?</li>
