@@ -28,6 +28,12 @@ function isOwnTask(item: unknown) {
     && mapOf(item.x, (key) => /^[1-9]\d{0,2}$/.test(key) && Number(key) <= 240, tick);
 }
 
+function isMockLink(item: unknown) {
+  return isRecord(item) && onlyKeys(item, ['t', 'u'])
+    && typeof item.t === 'string' && item.t.trim().length > 0 && item.t.length <= 60
+    && typeof item.u === 'string' && item.u.length <= 2000 && /^https?:\/\//.test(item.u) && URL.canParse(item.u);
+}
+
 export function isProgress(area: string, value: unknown): value is Record<string, unknown> {
   if (!isRecord(value)) return false;
   if (area === 'vocab' || area === 'current-affairs') {
@@ -50,7 +56,8 @@ export function isProgress(area: string, value: unknown): value is Record<string
     return onlyKeys(value, ['done']) && mapOf(value.done, (key) => /^[a-z0-9][a-z0-9-]{0,79}$/.test(key), tick);
   }
   if (area === 'planner') {
-    return onlyKeys(value, ['start', 'hours', 'why', 'weak', 'done', 'dbt', 'errs', 'mocks', 'own'])
+    return onlyKeys(value, ['start', 'hours', 'why', 'weak', 'done', 'dbt', 'errs', 'mocks', 'own', 'links'])
+      && (value.links === undefined || (Array.isArray(value.links) && value.links.length <= 10 && value.links.every(isMockLink)))
       && (value.own === undefined || (Array.isArray(value.own) && value.own.length <= 200 && value.own.every(isOwnTask)))
       && (value.start === '' || isDate(value.start)) && [6, 7, 8, 9, 10].some((hours) => hours === value.hours)
       && (value.why === undefined || text(value.why)) && arrayOf(value.weak, (item) => typeof item === 'string' && /^[qregc]$/.test(item))

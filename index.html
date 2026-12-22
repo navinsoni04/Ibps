@@ -116,6 +116,30 @@
   </div>
  </section>
 
+ <section class="mock-master" id="mock-master" lang="hi-Latn" aria-labelledby="mock-master-title">
+  <div class="mm-lead">
+   <h2 id="mock-master-title">Mock Test Master</h2>
+   <p class="mm-question">Agle week mein number kaise badhaye?</p>
+   <p class="mm-push">Agla mock pichhle mock se behtar hona chahiye. Bas 5 number zyada, har hafte.</p>
+   <div class="mm-links" id="mm-links">
+    <a class="mm-cta" href="https://full-score.netlify.app/" target="_blank" rel="noopener" aria-label="Mock ke number badhao (naye tab mein khulega)">Mock ke number badhao <span aria-hidden="true">↗</span></a>
+   </div>
+   <button type="button" class="mm-edit" id="mm-edit" aria-controls="mm-form" hidden>Links badlo ya jodo</button>
+  </div>
+  <svg class="mm-omr" viewBox="0 0 200 180" fill="none" aria-hidden="true" focusable="false"><path d="M20 160 52 132 84 132 116 76 148 48 180 20"/><circle cx="20" cy="20" r="9"/><circle cx="20" cy="48" r="9"/><circle cx="20" cy="76" r="9"/><circle cx="20" cy="104" r="9"/><circle cx="20" cy="132" r="9"/><circle class="mm-fill" cx="20" cy="160" r="9"/><circle cx="52" cy="20" r="9"/><circle cx="52" cy="48" r="9"/><circle cx="52" cy="76" r="9"/><circle cx="52" cy="104" r="9"/><circle class="mm-fill" cx="52" cy="132" r="9"/><circle cx="52" cy="160" r="9"/><circle cx="84" cy="20" r="9"/><circle cx="84" cy="48" r="9"/><circle cx="84" cy="76" r="9"/><circle cx="84" cy="104" r="9"/><circle class="mm-fill" cx="84" cy="132" r="9"/><circle cx="84" cy="160" r="9"/><circle cx="116" cy="20" r="9"/><circle cx="116" cy="48" r="9"/><circle class="mm-fill" cx="116" cy="76" r="9"/><circle cx="116" cy="104" r="9"/><circle cx="116" cy="132" r="9"/><circle cx="116" cy="160" r="9"/><circle cx="148" cy="20" r="9"/><circle class="mm-fill" cx="148" cy="48" r="9"/><circle cx="148" cy="76" r="9"/><circle cx="148" cy="104" r="9"/><circle cx="148" cy="132" r="9"/><circle cx="148" cy="160" r="9"/><circle class="mm-fill" cx="180" cy="20" r="9"/><circle cx="180" cy="48" r="9"/><circle cx="180" cy="76" r="9"/><circle cx="180" cy="104" r="9"/><circle cx="180" cy="132" r="9"/><circle cx="180" cy="160" r="9"/></svg>
+  <form class="mm-form" id="mm-form" aria-label="Mock links badlo" novalidate hidden>
+   <ul data-link-rows></ul>
+   <p class="mm-error" role="alert"></p>
+   <div class="mm-form-actions"><button type="submit" class="mm-save">Save karo</button><button type="button" data-link-add>+ Naya link</button><button type="button" data-link-cancel>Cancel</button></div>
+  </form>
+  <ol class="mm-steps">
+   <li><strong>Galti pakdo</strong> Har galat sawaal ka kaaran likho: concept, calculation ya time.</li>
+   <li><strong>Kamzor section chuno</strong> Jisme sabse kam number aaye, use is hafte roz extra time do.</li>
+   <li><strong>Dobara solve karo</strong> Agle mock se pehle wahi galat sawaal bina solution dekhe karo.</li>
+   <li><strong>Har task ki image lo</strong> Notes ya solution ki photo kheencho aur <a href="#bottom-slides">Meri photo slides</a> mein jodo.</li>
+  </ol>
+ </section>
+
  <section class="study-sync" id="study-sync" aria-label="Progress sync"><strong>Progress sync</strong><span role="status">Account progress check ho raha hai…</span><a href="/motivation/?return=%2F">Sign in</a></section>
  <nav class="tabs" aria-label="Planner sections">
   <button id="t0" type="button">Aaj</button><button id="t1" type="button">Plan</button><button id="t6" type="button">Syllabus</button><button id="t2" type="button">Progress</button><button id="t4" type="button">Log</button><button id="t5" type="button">Mentor</button><button id="t3" type="button">Setup</button>
@@ -215,6 +239,7 @@
 <script src="/recall-notes.js"></script>
 <script src="/planner-recall.js"></script>
 <script src="/task-reminders.js"></script>
+<script src="/mock-links.js"></script>
 <script src="/photo-slides.js"></script>
 <script src="/recall-slides.js"></script>
 <script src="/recall-stories.js"></script>
@@ -658,6 +683,7 @@ function applyProgress(data,ownerId){
  VD=S.start?cur():1;
  tab=S.start?0:3;
  show();
+ MockLinks.mount(function(){return S.links},function(links){S.links=links;save()});
 }
 import('/study-sync.js').then(function(sync){
  save=sync.connectStudySync({area:'planner',key:'ibpsplan',panel:document.getElementById('study-sync'),region:v,
