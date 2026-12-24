@@ -19,6 +19,15 @@ export const plannerRecallChecks = pgTable('planner_recall_checks', {
   item: text().notNull(),
 }, (table) => [primaryKey({ columns: [table.browserId, table.planStart, table.day, table.item] })]);
 
+export const successStories = pgTable('success_stories', {
+  browserId: uuid('browser_id').notNull(),
+  id: uuid().notNull(),
+  name: text().notNull(),
+  description: text().notNull(),
+  imageType: text('image_type').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+}, (table) => [primaryKey({ columns: [table.browserId, table.id] })]);
+
 export const studyAreas = ['planner', 'focus', 'learn-ai', 'vocab', 'current-affairs', 'videos'] as const;
 
 export const studyProgress = pgTable('study_progress', {

@@ -212,13 +212,33 @@
    <div class="recall-stories">
     <article class="recall-story" data-story="success" aria-labelledby="story-success-name">
      <p class="recall-story-kicker"><span>Success story</span><span data-story-count></span></p>
-     <div aria-live="polite">
+     <div class="recall-story-content" aria-live="polite">
+      <img class="recall-story-photo" data-story-image alt="" decoding="async" hidden>
       <h3 id="story-success-name" data-story-name></h3>
       <p class="recall-story-tag" data-story-tag></p>
       <p data-story-text></p>
-      <p class="recall-story-lesson"><b>Seekh:</b> <span data-story-lesson></span></p>
+      <p class="recall-story-lesson" data-story-lesson-row><b>Seekh:</b> <span data-story-lesson></span></p>
      </div>
-     <button type="button" data-story-next aria-label="Agli success story">Agli kahani →</button>
+     <div class="recall-story-actions">
+      <button type="button" data-story-prev aria-label="Pichhli success story">← Pichhli</button>
+      <button type="button" data-story-next aria-label="Agli success story">Agli kahani →</button>
+      <button type="button" class="recall-slides-add" data-story-add aria-expanded="false" aria-controls="success-story-form">+ Kahani jodo</button>
+      <button type="button" data-story-delete hidden>Kahani hatao</button>
+     </div>
+     <form class="recall-story-form" id="success-story-form" aria-label="Success story jodo" data-story-form hidden>
+      <fieldset>
+       <p class="recall-slides-note">Kahaniyan isi browser mein dikhti hain.</p>
+       <label>Photo <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required></label>
+       <label>Naam <input type="text" name="name" maxlength="100" required></label>
+       <label>Description <textarea name="description" rows="4" maxlength="2000" required></textarea></label>
+       <div class="recall-story-actions">
+        <button type="submit" class="recall-slides-add" data-story-save disabled>Save karo</button>
+        <button type="button" data-story-cancel>Cancel</button>
+       </div>
+      </fieldset>
+     </form>
+     <p class="recall-slides-status" data-story-status role="status"></p>
+     <button type="button" data-story-retry hidden>Dobara load karo</button>
     </article>
     <article class="recall-story" data-story="inspire" aria-labelledby="story-inspire-name">
      <p class="recall-story-kicker"><span>Inspirational story</span><span data-story-count></span></p>

@@ -1,7 +1,31 @@
+async function compressSlidePhoto(file) {
+  const maxBytes = 400 * 1024;
+  const bitmap = await createImageBitmap(file);
+  try {
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d', { alpha: false });
+    for (const [edge, quality] of [[1800, .83], [1500, .75], [1200, .68]]) {
+      const scale = Math.min(1, edge / Math.max(bitmap.width, bitmap.height));
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      let photo = await new Promise((resolve) => canvas.toBlob(resolve, 'image/webp', quality));
+      if (photo?.type !== 'image/webp') {
+        photo = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
+      }
+      if (photo && photo.size <= maxBytes) return photo;
+    }
+    throw new Error();
+  } finally {
+    bitmap.close();
+  }
+}
+
 // Photo slides saved for this browser through `endpoint`, newest first.
 // `starter` is an optional photo that ships with the site and always comes last.
 function createPhotoSlides({ panel, endpoint, label, starter }) {
-  const maxBytes = 400 * 1024;
   const find = (name) => panel.querySelector(`[data-slide-${name}]`);
   const stage = find('stage');
   const image = find('image');
@@ -89,30 +113,6 @@ function createPhotoSlides({ panel, endpoint, label, starter }) {
     }
   }
 
-  async function compress(file) {
-    const bitmap = await createImageBitmap(file);
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d', { alpha: false });
-    try {
-      for (const [edge, quality] of [[1800, .83], [1500, .75], [1200, .68]]) {
-        const scale = Math.min(1, edge / Math.max(bitmap.width, bitmap.height));
-        canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-        canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-        ctx.fillStyle = '#fff';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-        let photo = await new Promise((resolve) => canvas.toBlob(resolve, 'image/webp', quality));
-        if (photo?.type !== 'image/webp') {
-          photo = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
-        }
-        if (photo && photo.size <= maxBytes) return photo;
-      }
-      throw new Error();
-    } finally {
-      bitmap.close();
-    }
-  }
-
   async function upload() {
     const chosen = [...files.files];
     files.value = '';
@@ -126,7 +126,7 @@ function createPhotoSlides({ panel, endpoint, label, starter }) {
       message(`Photo ${index + 1} / ${chosen.length} save ho rahi hai…`);
       let photo;
       try {
-        photo = await compress(file);
+        photo = await compressSlidePhoto(file);
       } catch {
         invalid++;
         continue;

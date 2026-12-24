@@ -1,6 +1,4 @@
-/* Recall photo ke neeche success aur inspirational kahaniyan.
- * Pure browser code: koi server call nahi. Har din local date se nayi kahani
- * aati hai, button se agli padh sakte ho. */
+/* Built-in stories rotate daily, with saved stories in the success carousel. */
 (function () {
   // [naam, pehchaan, kahani, seekh]
   var STORIES = {
@@ -49,22 +47,179 @@
   var now = new Date();
   var day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5);
 
-  RecallSlides.panel.querySelectorAll('[data-story]').forEach(function (card) {
-    var list = STORIES[card.dataset.story];
-    var index = day % list.length;
-    var part = function (name) { return card.querySelector('[data-story-' + name + ']'); };
+  RecallSlides.panel.querySelectorAll('[data-story]').forEach((card) => {
+    const builtIn = STORIES[card.dataset.story].map(([name, tag, description, lesson]) => ({ name, tag, description, lesson }));
+    const part = (name) => card.querySelector(`[data-story-${name}]`);
+    const endpoint = '/api/success-stories';
+    const image = part('image');
+    const previous = part('prev');
+    const next = part('next');
+    const remove = part('delete');
+    let stories = builtIn;
+    let index = day % builtIn.length;
+    let navigated = false;
+    let busy = false;
 
     function render() {
-      ['name', 'tag', 'text', 'lesson'].forEach(function (name, i) {
-        part(name).textContent = list[index][i];
-      });
-      part('count').textContent = (index + 1) + ' / ' + list.length;
+      const { id, name, tag, description, lesson } = stories[index];
+      part('name').textContent = name;
+      part('tag').textContent = tag ?? '';
+      part('text').textContent = description;
+      part('lesson').textContent = lesson ?? '';
+      part('count').textContent = `${index + 1} / ${stories.length}`;
+      if (!image) return;
+      image.hidden = !id;
+      if (id) {
+        const src = `${endpoint}/${id}/image`;
+        image.alt = `Photo: ${name}`;
+        if (image.getAttribute('src') !== src) image.src = src;
+      } else {
+        image.removeAttribute('src');
+        image.alt = '';
+      }
+      part('lesson-row').hidden = !lesson;
+      previous.disabled = next.disabled = remove.disabled = busy;
+      remove.hidden = !id;
     }
 
-    part('next').addEventListener('click', function () {
-      index = (index + 1) % list.length;
+    function move(step) {
+      navigated = true;
+      index = (index + step + stories.length) % stories.length;
       render();
-    });
+    }
+
+    next.addEventListener('click', () => move(1));
     render();
+    if (!image) return;
+
+    const add = part('add');
+    const form = part('form');
+    const fieldset = form.querySelector('fieldset');
+    const save = part('save');
+    const cancel = part('cancel');
+    const status = part('status');
+    const retry = part('retry');
+    let ready = false;
+    let loading = false;
+    let draftId;
+
+    function setBusy(value) {
+      busy = value;
+      fieldset.disabled = add.disabled = value;
+      render();
+    }
+
+    function setEditor(open) {
+      form.hidden = !open;
+      add.setAttribute('aria-expanded', String(open));
+      (open ? form.elements.photo : add).focus();
+    }
+
+    async function request(path = '', options = {}) {
+      const response = await fetch(endpoint + path, { ...options, signal: AbortSignal.timeout(20000) });
+      if (!response.ok) {
+        const error = await response.json().catch(() => null);
+        throw new Error(error?.error);
+      }
+      return response;
+    }
+
+    async function load() {
+      if (ready || loading) return;
+      loading = true;
+      status.textContent = 'Kahaniyan load ho rahi hain…';
+      retry.hidden = true;
+      try {
+        const saved = await (await request()).json();
+        stories = [...builtIn, ...saved];
+        if (saved.length && !navigated) index = builtIn.length;
+        ready = true;
+        save.disabled = false;
+        status.textContent = '';
+        render();
+      } catch {
+        status.textContent = 'Saved kahaniyan load nahi hui.';
+        retry.hidden = false;
+      } finally {
+        loading = false;
+      }
+    }
+
+    previous.addEventListener('click', () => move(-1));
+    add.addEventListener('click', () => {
+      setEditor(form.hidden);
+      if (!form.hidden) void load();
+    });
+    cancel.addEventListener('click', () => {
+      form.reset();
+      draftId = undefined;
+      setEditor(false);
+      if (ready) status.textContent = '';
+    });
+    form.addEventListener('input', () => { draftId = undefined; });
+    retry.addEventListener('click', load);
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!ready || busy) return;
+      const data = new FormData(form);
+      const name = data.get('name').trim();
+      const description = data.get('description').trim();
+      if (!name || !description) {
+        status.textContent = 'Naam aur description likho.';
+        (name ? form.elements.description : form.elements.name).focus();
+        return;
+      }
+      setBusy(true);
+      status.textContent = 'Photo taiyar ho rahi hai…';
+      let saved;
+      try {
+        let photo;
+        try { photo = await compressSlidePhoto(data.get('photo')); }
+        catch { throw new Error('Photo taiyar nahi hui. JPG, PNG ya WebP photo chuno.'); }
+        data.set('photo', photo, photo.type === 'image/webp' ? 'photo.webp' : 'photo.jpg');
+        draftId ??= crypto.randomUUID();
+        status.textContent = 'Kahani save ho rahi hai…';
+        saved = await (await request(`/${draftId}`, { method: 'PUT', body: data })).json();
+        stories = [...builtIn, saved, ...stories.slice(builtIn.length).filter(({ id }) => id !== saved.id)];
+        index = builtIn.length;
+        form.reset();
+        draftId = undefined;
+        status.textContent = 'Kahani save ho gayi.';
+      } catch (error) {
+        status.textContent = error.message || 'Kahani save nahi hui. Dobara try karo.';
+      } finally {
+        setBusy(false);
+        if (saved) setEditor(false);
+      }
+    });
+
+    remove.addEventListener('click', async () => {
+      const { id } = stories[index];
+      if (!id || busy || !confirm('Ye success story hata dein?')) return;
+      setBusy(true);
+      status.textContent = 'Kahani hat rahi hai…';
+      try {
+        await request(`/${id}`, { method: 'DELETE' });
+        stories.splice(index, 1);
+        index = Math.min(index, stories.length - 1);
+        status.textContent = 'Kahani hata di.';
+      } catch {
+        status.textContent = 'Kahani nahi hati. Dobara try karo.';
+      } finally {
+        setBusy(false);
+        (remove.hidden ? add : remove).focus();
+      }
+    });
+
+    image.addEventListener('error', () => {
+      if (!image.hidden) status.textContent = 'Photo nahi khuli.';
+    });
+    const nearby = new IntersectionObserver((entries) => {
+      if (!entries.at(-1).isIntersecting) return;
+      nearby.disconnect();
+      void load();
+    }, { rootMargin: '400px 0px' });
+    nearby.observe(card);
   });
 })();

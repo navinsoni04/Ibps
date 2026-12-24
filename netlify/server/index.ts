@@ -5,24 +5,29 @@ import { getUser, verifyRequestOrigin } from '@netlify/identity';
 import type { Config, Context } from '@netlify/server';
 import { and, desc, eq, sql } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/netlify-db';
-import { accountRecallChecks, motivationItems, plannerRecallChecks, studyAreas, studyProgress } from '../../db/schema.ts';
+import { accountRecallChecks, motivationItems, plannerRecallChecks, studyAreas, studyProgress, successStories } from '../../db/schema.ts';
 import { isDate, isProgress, isRecord } from './study-progress.ts';
 
 const route = '/api/motivation';
 const recallRoute = '/api/planner-recall';
 const progressRoute = '/api/study-progress';
+const storiesRoute = '/api/success-stories';
 // Each photo slideshow keeps its own cookie and its own blob store.
 const slideshows = [
   { route: '/api/recall-slides', cookie: 'ibps_recall_slides', store: 'planner-recall-images' },
   { route: '/api/photo-slides', cookie: 'ibps_photo_slides', store: 'planner-photo-slides' },
 ];
 type Slideshow = (typeof slideshows)[number];
+// Netlify reads this config without running the module, so use literal paths.
 export const config: Config = {
   path: ['/api/motivation', '/api/motivation/*', '/api/planner-recall', '/api/study-progress',
-    '/api/recall-slides', '/api/recall-slides/*', '/api/photo-slides', '/api/photo-slides/*'],
+    '/api/recall-slides', '/api/recall-slides/*', '/api/photo-slides', '/api/photo-slides/*',
+    '/api/success-stories', '/api/success-stories/*'],
 };
 const itemPath = /^\/api\/motivation\/([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})(\/media)?$/;
 const slideFile = /^\/(\d{13}-[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}\.(webp|jpg))$/;
+const storyPath = /^\/([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})(\/image)?$/;
+const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const maxSlideBytes = 400 * 1024;
 
 const maxFileBytes = 20 * 1024 * 1024;
@@ -37,6 +42,7 @@ const publicColumns = {
   id: motivationItems.id, category: motivationItems.category, kind: motivationItems.kind,
   title: motivationItems.title, content: motivationItems.content, createdAt: motivationItems.createdAt,
 };
+const storyColumns = { id: successStories.id, name: successStories.name, description: successStories.description };
 
 class RequestError extends Error {
   status: number;
@@ -286,6 +292,93 @@ async function photoSlides(request: Request, context: Context, url: URL, show: S
   return new Response(null, { status: 204, headers: privateHeaders });
 }
 
+async function successStoryRequest(request: Request, context: Context, url: URL) {
+  const { method } = request;
+  const list = url.pathname === storiesRoute;
+  const match = storyPath.exec(url.pathname.slice(storiesRoute.length));
+  if (!list && !match) return json({ error: 'Kahani nahi mili.' }, 404);
+  const id = match?.[1];
+  const imageRequest = Boolean(match?.[2]);
+  const allowed = list || imageRequest ? ['GET'] : ['PUT', 'DELETE'];
+  if (!allowed.includes(method)) return json({ error: 'Method not allowed.' }, 405);
+  const fetchSite = request.headers.get('Sec-Fetch-Site');
+  const origin = request.headers.get('Origin');
+  if ((fetchSite && !['same-origin', 'none'].includes(fetchSite)) ||
+      (method !== 'GET' && fetchSite !== 'same-origin' && origin !== url.origin)) {
+    return json({ error: 'Request must come from this site.' }, 403);
+  }
+
+  const cookie = 'ibps_success_stories';
+  const browserId = context.cookies.get(cookie);
+  if (!browserId || !uuid.test(browserId)) {
+    if (!list) return json({ error: 'Kahaniyan save karne ke liye page dobara kholo.' }, 409);
+    context.cookies.set({ name: cookie, value: randomUUID(), path: storiesRoute,
+      sameSite: 'Strict', httpOnly: true, secure: url.protocol === 'https:', maxAge: 60 * 60 * 24 * 365 });
+    return json([]);
+  }
+
+  const browserScope = eq(successStories.browserId, browserId);
+  if (!id) {
+    const stories = await db().select(storyColumns).from(successStories).where(browserScope)
+      .orderBy(desc(successStories.createdAt), desc(successStories.id));
+    return json(stories);
+  }
+
+  const storyScope = and(browserScope, eq(successStories.id, id));
+  const store = getStore({ name: 'planner-success-story-images', consistency: 'strong' });
+  const key = `${browserId}/${id}`;
+  if (imageRequest) {
+    const [story] = await db().select({ imageType: successStories.imageType }).from(successStories).where(storyScope);
+    const image = story && await store.get(key, { type: 'stream' });
+    if (!image) return json({ error: 'Photo nahi mili.' }, 404);
+    return new Response(image, { headers: { ...privateHeaders, 'Content-Type': story.imageType } });
+  }
+  if (method === 'DELETE') {
+    await db().delete(successStories).where(storyScope);
+    // A retry can still clean up the image if the database delete already succeeded.
+    await store.delete(key);
+    return new Response(null, { status: 204, headers: privateHeaders });
+  }
+
+  const contentType = request.headers.get('Content-Type') ?? '';
+  if (!contentType.startsWith('multipart/form-data;')) return json({ error: 'Photo aur kahani jodo.' }, 415);
+  const bytes = await readBody(request, maxSlideBytes + 24 * 1024);
+  let form: FormData;
+  try {
+    form = await new Response(new Uint8Array(bytes), { headers: { 'Content-Type': contentType } }).formData();
+  } catch {
+    return json({ error: 'Photo aur kahani dobara jodo.' }, 400);
+  }
+  const rawName = form.get('name');
+  const rawDescription = form.get('description');
+  const name = typeof rawName === 'string' ? rawName.trim() : '';
+  const description = typeof rawDescription === 'string' ? rawDescription.replace(/\r\n?/g, '\n').trim() : '';
+  if (!name || name.length > 100 || !description || description.length > 2000 ||
+      name.includes('\0') || description.includes('\0')) {
+    return json({ error: 'Naam (100 tak) aur description (2000 tak) likho.' }, 400);
+  }
+  const photo = form.get('photo');
+  if (!(photo instanceof File)) return json({ error: 'Ek photo chuno.' }, 400);
+  if (photo.size > maxSlideBytes) return json({ error: 'Chhoti photo chuno.' }, 413);
+  const imageType = getMediaType('photo', Buffer.from(await photo.arrayBuffer()));
+  if (imageType !== 'image/webp' && imageType !== 'image/jpeg') {
+    return json({ error: 'Valid photo chuno.' }, 415);
+  }
+
+  const saved = await db().transaction(async (transaction) => {
+    await transaction.execute(sql`select pg_advisory_xact_lock(hashtext(${`success-stories:${browserId}`}))`);
+    const [existing] = await transaction.select(storyColumns).from(successStories).where(storyScope);
+    if (existing) return existing;
+    const count = await transaction.$count(successStories, browserScope);
+    if (count >= maxItems) throw new RequestError(409, '60 kahaniyan save hain. Pehle ek kahani hatao.');
+    const [story] = await transaction.insert(successStories).values({ id, browserId, name, description, imageType })
+      .returning(storyColumns);
+    await store.set(key, photo);
+    return story;
+  });
+  return json(saved);
+}
+
 async function createItem(request: Request, ownerId: string) {
   const id = randomUUID();
   let item: typeof motivationItems.$inferInsert;
@@ -394,6 +487,15 @@ async function serveMedia(request: Request, item: typeof motivationItems.$inferS
 
 export default async function handler(request: Request, context: Context) {
   const url = new URL(request.url);
+  if (url.pathname === storiesRoute || url.pathname.startsWith(`${storiesRoute}/`)) {
+    try {
+      return await successStoryRequest(request, context, url);
+    } catch (error) {
+      if (error instanceof RequestError) return json({ error: error.message }, error.status);
+      console.error('Success stories request failed.');
+      return json({ error: 'Kahaniyan abhi nahi khuli. Dobara try karo.' }, 503);
+    }
+  }
   const show = slideshows.find(({ route }) => url.pathname === route || url.pathname.startsWith(`${route}/`));
   if (show) {
     try {
