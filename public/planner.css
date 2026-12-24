@@ -574,6 +574,44 @@ details summary { padding: .4rem 0; font-weight: 700; cursor: pointer; }
 .recall-story .recall-story-tag { margin-bottom: .5rem; color: #f1cba9; font-size: .85rem; }
 .recall-story .recall-story-lesson { margin-top: .6rem; color: #ffd28a; }
 .recall-story button { margin-top: auto; }
+.recall-story-content { width: 100%; min-width: 0; overflow-wrap: anywhere; }
+.recall-story-content [data-story-text] { white-space: pre-wrap; }
+.recall-story-tag:empty { display: none; }
+.recall-story-photo:not([hidden]) {
+  display: block;
+  width: 100%;
+  max-height: 55vh;
+  margin-bottom: .75rem;
+  border: 1px solid #a36e4d66;
+  border-radius: .55rem;
+  background: #1c110d;
+  object-fit: contain;
+}
+.recall-story-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: auto; }
+.recall-story-form { width: 100%; padding: .85rem; border: 1px solid #ad7a55; border-radius: .6rem; background: #2a1913; }
+.recall-story-form fieldset { display: grid; min-width: 0; gap: .75rem; margin: 0; padding: 0; border: 0; }
+.recall-story-form label { display: grid; gap: .3rem; min-width: 0; color: #ffd28a; font-weight: 700; }
+.recall-story-form :is(input, textarea) {
+  width: 100%;
+  min-width: 0;
+  padding: .55rem;
+  border: 1px solid #ad7a55;
+  border-radius: .4rem;
+  background: #1c110d;
+  color: #fff3e2;
+  font: inherit;
+  font-weight: 400;
+}
+.recall-story-form textarea { resize: vertical; }
+.recall-story-form input::file-selector-button {
+  margin-inline-end: .5rem;
+  padding: .3rem .45rem;
+  border: 0;
+  border-radius: .3rem;
+  background: #f1cba9;
+  color: #29180f;
+  font: inherit;
+}
 .recall-slides :focus-visible { outline: 2px solid #ffd28a; outline-offset: 2px; }
 
 /* Photo slides at the very bottom of the page */
