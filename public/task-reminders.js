@@ -13,6 +13,7 @@ function taskReminders(taskId) {
   return `<ul class="task-reminders${reasoningClass}" lang="hi-Latn" aria-label="Padhai ke sawaal">
   <li>${phoneReminder}</li>
   <li>Timer lagaya?</li>
+  <li>Naps bhana h PLZ mt. So jiddi PLZ 🫵😤</li>
   <li>Recall kiya?</li>
   <li class="task-reminder-photo"><a href="#bottom-slides">📷 Is task ki image lo aur jodo</a></li>
   <li>Kal isme kya karna hai?</li>
