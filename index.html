@@ -467,7 +467,24 @@ function plan(d){
  out.push({id:'pm',s:'RAAT RECALL',t:'Active Recall: neeche Aaj ke topics checklist use karo'+(due.pm.length?' aur ye 25x recall topics bhi revise karo.':'.'),x:rl(due.pm).join('<br>'),m:pmm,rl:due.pm.map(function(x){return x[0]})});
  return out;
 }
-function dayNo(){var a=new Date(S.start+'T00:00:00'),b=new Date();b.setHours(0,0,0,0);return Math.round((b-a)/864e5)+1}
+function dayNo(start=S.start){
+ var today=iso(new Date());
+ // Compare calendar dates so clock changes do not shift the plan day.
+ return (Date.parse(today+'T00:00:00Z')-Date.parse(start+'T00:00:00Z'))/864e5+1;
+}
+function studyTotals(){
+ var days=0,minutes=0;
+ var markedDays=new Set(Object.keys(S.done).map(function(key){return parseInt(key,10)}));
+ markedDays.forEach(function(day){
+  if(!(day>=1&&day<=TOT))return;
+  var tasks=plan(day),checked=0;
+  tasks.forEach(function(task){
+   if(S.done[day+task.id]){checked++;minutes+=task.m}
+  });
+  if(checked===tasks.length)days++;
+ });
+ return {days:days,minutes:minutes};
+}
 var VD=1,tab=0,v=document.getElementById('v');
 function toggle(d,id){var k=d+id,focusId='task-'+k,hadFocus=document.activeElement.id==focusId;if(S.done[k])delete S.done[k];else S.done[k]=1;save();show();if(hadFocus)document.getElementById(focusId).focus({preventScroll:true})}
 function show(){
@@ -476,28 +493,28 @@ function show(){
   var section=document.getElementById('t'+i);
   if(i==tab)section.setAttribute('aria-current','true');else section.removeAttribute('aria-current');
  }
- var completed=S.start?firstOpen()-1:0;
- document.getElementById('journey-days').textContent=completed;
- document.getElementById('journey-ring').setAttribute('stroke-dasharray',completed*100/TOT+' 100');
+ var totals=S.start?studyTotals():{days:0,minutes:0};
+ document.getElementById('journey-days').textContent=totals.days;
+ document.getElementById('journey-ring').setAttribute('stroke-dasharray',totals.days*100/TOT+' 100');
  if(tab==6)return syl();
  if(tab==5)return mentor();
  if(tab==4)return logTab();
  if(tab==3)return setup();
- if(tab==0)return today();
+ if(tab==0)return today(totals);
  if(tab==1)return planTab();
  return prog();
 }
-function today(){
- VD=Math.min(VD,cur());var d=VD,pl=plan(d),h='',dn=0;
+function today(totals){
+ var d=VD,pl=plan(d),h='',dn=0;
  pl.forEach(function(t){if(S.done[d+t.id])dn++});
- var P=PH[ph(d)];
- h+='<section class="card day-card"><div class="day-head"><div><p class="eyebrow section-kicker">Daily study plan</p><h2>Din '+d+' <span>/ '+TOT+'</span></h2><p class="sub">'+fmt(dt(d))+'</p></div><div class="nav"><button type="button" aria-label="Pichhla din" onclick="VD=Math.max(1,VD-1);show()"'+(d==1?' disabled':'')+'>&larr;</button><button type="button" aria-label="Agla din" onclick="nx()"'+(d==TOT?' disabled':'')+'>&rarr;</button></div></div><div class="chips"><span class="pill">'+P.n+'</span><span class="pill">'+S.hours+' hrs target</span></div><p class="sub day-note">'+P.d+'</p></section>';
+ var P=PH[ph(d)],date=fmt(dt(d));
+ h+='<section class="card day-card"><div class="day-head"><div><p class="eyebrow section-kicker">Daily study plan</p><h2 tabindex="-1">Din '+d+' <span>/ '+TOT+'</span></h2><p class="sub">'+date+'</p></div><div class="nav"><button type="button" aria-label="Pichhla din" onclick="VD=Math.max(1,VD-1);show()"'+(d==1?' disabled':'')+'>&larr;</button><button type="button" aria-label="Agla din" onclick="nx()"'+(d==TOT?' disabled':'')+'>&rarr;</button></div></div><div class="chips"><span class="pill">'+P.n+'</span><span class="pill">'+S.hours+' hrs target</span></div><p class="sub day-note">'+P.d+'</p></section>';
  h+='<blockquote class="routine-motto" lang="hi"><p>जो अच्छा है, ढकेलो; जो अच्छा नहीं है, नहीं खो — ज़िद्दी।</p><p><strong>यही डिसिप्लिन है।</strong></p></blockquote>';
  h+=PlannerRecall.card('yesterday',d,d>1?plan(d-1):[]);
  h+=skillDayCard(d,pl);
  var du=due().length;if(du)h+='<div class="card day-alert"><b>'+du+' galat sawal aaj revise karne hain</b> <small class="sub">(Log tab &rarr; Error notebook)</small></div>';
  h+=fireCard(d);
- h+='<section class="card target-card daily-target"><div class="target-head"><h2>Aaj ka target</h2><span class="pill">'+dn+' / '+pl.length+' tasks</span></div><progress class="bar" aria-label="Aaj ke tasks complete" value="'+dn+'" max="'+pl.length+'"></progress>';
+ h+='<section class="card target-card daily-target"><div class="target-head"><div><h2 tabindex="-1" aria-describedby="target-date">Aaj ka target</h2><p class="sub target-date" id="target-date">Din '+d+' · '+date+'</p></div><span class="pill">'+dn+' / '+pl.length+' tasks</span></div><progress class="bar" aria-label="Aaj ke tasks complete" value="'+dn+'" max="'+pl.length+'"></progress>';
  pl.forEach(function(t){
   h+='<div class="task-entry">'+taskPrep()+'<label class="task'+(S.done[d+t.id]?' done':'')+'"><input type="checkbox" id="task-'+d+t.id+'" '+(S.done[d+t.id]?'checked':'')+' onchange="toggle('+d+',\''+t.id+'\')"><span class="t"><span class="pill'+(t.id=='m'?' mock':'')+'">'+t.s+'</span><b>'+t.t+'</b><small>'+t.x+'</small></span></label>'+taskReminders(t.id)+'</div>';
   if(t.id=='e')h+='<div class="routine-links">'+ENGLISH_LINKS+'</div>';
@@ -509,10 +526,16 @@ function today(){
  h+='</section>';
  h+=ownCard(d);
  h+=PlannerRecall.card('today',d,pl);
- h+=(dayComplete(d)?(d>=TOT?'<div class="card day-card"><b>Plan poora! Shabaash!</b></div>':'<button class="btn next-day" onclick="nx()">Din '+d+' poora! Agle din par jao <span aria-hidden="true">→</span></button>'):'<div class="card day-alert"><b>Aaj ke '+(pl.length-dn)+' tasks baaki hain.</b> Saare tasks tick karte hi agla din khul jaayega.</div>');
- h+=motCard(d);
+ if(dn<pl.length){
+  h+='<div class="card day-alert"><b>Aaj ke '+(pl.length-dn)+' tasks baaki hain.</b>'+(d<TOT?' Saare tasks tick karte hi agla din khul jaayega.':'')+'</div>';
+ }else if(d<TOT){
+  h+='<button class="btn next-day" onclick="nx()">Din '+d+' poora! Agle din par jao <span aria-hidden="true">→</span></button>';
+ }else{
+  h+='<div class="card day-card"><b>'+(totals.days===TOT?'Plan poora! Shabaash!':'Din '+d+' poora!')+'</b></div>';
+ }
+ h+=motCard(d,totals);
  var lag=dayNo()-cur();if(lag>0)h+='<div class="sub">Calendar se '+lag+' din peeche ho. Roz thoda extra karke catch-up karo.</div>';
- h+='<button class="btn btn-secondary" onclick="VD=cur();show()">Mere current din par jao</button>';
+ if(totals.days<TOT)h+='<button class="btn btn-secondary" onclick="VD=cur();show()">Pehle adhoore din par jao</button>';
  v.innerHTML=h;
  RecallSlides.mount(document.getElementById('fire-card'));
  PlannerRecall.mount(S.start,d);
@@ -596,9 +619,8 @@ function fireCard(d){
 function fireNext(){var el=document.getElementById('fire-card');if(!el)return;FO++;el.outerHTML=fireCard(VD);var b=document.querySelector('#fire-card .fire-next');if(b)b.focus()}
 var MQ=['Aaj ka ek din skip = 8 ghante peeche. Lakhon competitors aaj bhi padh rahe hain.','Jo aaj aaram chunega, wo interview call ka intezaar karega. Jo mehnat chunega, wo joining letter ka.','Sapna wo nahi jo neend mein aaye, sapna wo hai jo neend na aane de. (APJ Abdul Kalam)','Motivation par mat jeeyo, system par jeeyo. Bas aaj ke tasks par tick lagao.','Galti mock mein ho jaye, exam hall mein nahi. Isliye har mock ko asli exam samjho.','8 mahine ki mehnat, poori zindagi ki surakshit naukri. Sauda mehnga nahi hai.','Cut-off sirf ek number hai. Roz ka target poora karo, number khud aa jayega.','Thak gaye ho? Rest lo, quit mat karo.','Aaj ka 1% behtar, 240 din mein bahut bada fark.','Result ke din ya to bahana hoga ya selection. Tum kaunsa chunoge?','Jab man na kare, tab padhna hi asli taakat hai. Aaj wahi din hai.','Topper aur tum mein fark talent ka nahi, roz ke discipline ka hai.'];
 function dd2(d){var p=plan(d);if(!p.length)return false;var n=0;p.forEach(function(t){if(S.done[d+t.id])n++});return n*2>=p.length}
-function motCard(d){var f=firstOpen(),st=f-1,hr=0,e=Math.min(TOT,f);
- for(var k=1;k<=e;k++)plan(k).forEach(function(t){if(S.done[k+t.id])hr+=t.m});
- return '<div class="card motivation-note"><p class="eyebrow section-kicker">Daily reminder</p><p class="daily-quote">'+MQ[d%MQ.length]+'</p>'+(S.why?'<div class="sub">Meri wajah: <b>'+esc(S.why)+'</b></div>':'')+'<div class="chips"><span class="pill">Poore kiye din: '+st+'/'+TOT+'</span><span class="pill">'+Math.round(hr/60)+' ghante padhe</span><span class="pill">'+S.mocks.length+' mocks</span><span class="pill">'+Math.max(0,TOT-d)+' din bache</span></div></div>'}
+function motCard(d,totals){
+ return '<div class="card motivation-note"><p class="eyebrow section-kicker">Daily reminder</p><p class="daily-quote">'+MQ[d%MQ.length]+'</p>'+(S.why?'<div class="sub">Meri wajah: <b>'+esc(S.why)+'</b></div>':'')+'<div class="chips"><span class="pill">Poore kiye din: '+totals.days+'/'+TOT+'</span><span class="pill">'+Math.round(totals.minutes/60)+' ghante padhe</span><span class="pill">'+S.mocks.length+' mocks</span><span class="pill">'+Math.max(0,TOT-d)+' din bache</span></div></div>'}
 function anal(){
  var k=S.mocks.filter(function(m){return m.c!==undefined&&(m.c+m.z+m.t+m.g)>0}).slice(-3);
  var h='<div class="card"><h2>Topper-style mock analysis</h2>';
@@ -651,6 +673,11 @@ function ownDel(id,d){
 function dayComplete(d){var p=plan(d);for(var i=0;i<p.length;i++)if(!S.done[d+p[i].id])return false;return true}
 function firstOpen(){for(var d=1;d<=TOT;d++)if(!dayComplete(d))return d;return TOT+1}
 function cur(){return Math.min(TOT,firstOpen())}
+function validPlanDay(day){return day>=1&&day<=TOT}
+function calendarOrProgressDay(){
+ var day=dayNo();
+ return validPlanDay(day)?day:cur();
+}
 function nx(){if(!dayComplete(VD)){msg('Pehle aaj ke saare tasks poore karo. Tabhi agla din khulega.');return}VD=Math.min(TOT,VD+1);show()}
 function msg(t){var e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(window.tt);window.tt=setTimeout(function(){e.style.display='none'},3500)}
 var MT=[['IBPS (official)','https://www.ibps.in','Notification, syllabus aur pattern ka asli source'],['Adda247 / BankersAdda','https://www.bankersadda.com','Cut-off, exam analysis, daily current affairs'],['Oliveboard','https://www.oliveboard.in','Cut-off analysis, mocks aur strategy blogs'],['Mahendras','https://www.mahendras.org','Study plan aur topper-style strategy guides'],['Testbook','https://testbook.com','Practice sets, daily quiz, mock tests'],['Physics Wallah (Banking)','https://www.pw.live/banking','Mains/Prelims strategy aur free classes']];
@@ -683,26 +710,56 @@ function logTab(){
  h+='</div>';v.innerHTML=h;
 }
 function setup(){
- var h='<section class="card setup-card"><p class="eyebrow section-kicker">Plan setup</p><h2>Apna study plan banao</h2><p class="sub setup-intro">Apni start date, study hours aur weak subjects chuno. Plan mein IBPS prep ke saath roz Canva aur Social Media ka drill bhi milega.</p><form onsubmit="event.preventDefault();sv()"><div class="setup-fields"><div><label for="sd">Prep shuru karne ki date</label><input type="date" id="sd" required value="'+(S.start||iso(new Date()))+'"></div>';
+ var h='<section class="card setup-card"><p class="eyebrow section-kicker">Plan setup</p><h2>Apna study plan banao</h2><p class="sub setup-intro">Apni start date, study hours aur weak subjects chuno. Plan mein IBPS prep ke saath roz Canva aur Social Media ka drill bhi milega.</p><form><div class="setup-fields"><div><label for="sd">Prep shuru karne ki date</label><input type="date" id="sd" required max="9999-12-31" aria-describedby="sd-note" value="'+esc(S.start||iso(new Date()))+'"><p class="sub" id="sd-note" role="status">Date chunte hi aaj ke tasks khul jaayenge.</p></div>';
  h+='<div><label for="hr">Roz kitne ghante padh sakte ho</label><select id="hr">';
  [6,7,8,9,10].forEach(function(x){h+='<option value="'+x+'"'+(S.hours==x?' selected':'')+'>'+x+' ghante'+(x==8?' (recommended)':'')+'</option>'});
  h+='</select></div></div><fieldset><legend>Weak subjects <span>(inko extra time milega)</span></legend><div class="chips">';
  ['q','r','e','g','c'].forEach(function(k){h+='<label><input type="checkbox" class="wk" value="'+k+'"'+(S.weak.indexOf(k)>=0?' checked':'')+'>'+NM[k]+'</label>'});
  h+='</div></fieldset><label for="why">Meri wajah <span>(optional)</span></label><input type="text" id="why" value="'+esc(S.why||'')+'" placeholder="Jaise: Maa-papa ke liye"><div class="setup-actions"><button class="btn" type="submit">Plan banao <span aria-hidden="true">→</span></button></div></form></section>';
  v.innerHTML=h;
+ var field=document.getElementById('sd'),keyboardStart=null;
+ field.form.addEventListener('submit',function(event){
+  event.preventDefault();
+  keyboardStart=null;
+  saveSetup(field,true);
+ });
+ // Native date fields can emit change events for each segment typed.
+ field.addEventListener('keydown',function(event){
+  if(event.altKey){keyboardStart=null;return}
+  if(keyboardStart===null&&/^(?:[0-9]|Backspace|Delete|ArrowUp|ArrowDown)$/.test(event.key))keyboardStart=field.value;
+ });
+ field.addEventListener('pointerdown',function(){keyboardStart=null});
+ field.addEventListener('change',function(){if(keyboardStart===null)saveSetup(field,false)});
+ field.addEventListener('blur',function(){
+  var changed=keyboardStart!==null&&field.value!==keyboardStart;
+  keyboardStart=null;
+  if(changed)saveSetup(field,false);
+ });
 }
-function sv(){
- var s=document.getElementById('sd').value;
- if(!s){msg('Pehle start date chuno');return}
- S.why=document.getElementById('why').value.trim();S.start=s;S.hours=+document.getElementById('hr').value;
+function saveSetup(field,saveOutsidePlan){
+ if(!field.validity.valid)return;
+ var start=field.value,day=dayNo(start),inPlan=validPlanDay(day),notice='';
+ if(!inPlan){
+  notice=day<1?'Plan '+fmt(new Date(start+'T00:00:00'))+' se shuru hoga.':'Aaj ki date is '+TOT+' din ke plan ke baad hai.';
+  if(!saveOutsidePlan){
+   document.getElementById('sd-note').textContent=notice;
+   return;
+  }
+ }
+ S.why=document.getElementById('why').value.trim();S.start=start;S.hours=+document.getElementById('hr').value;
  S.weak=[].slice.call(document.querySelectorAll('.wk')).filter(function(c){return c.checked}).map(function(c){return c.value});
- save();VD=cur();tab=0;show();
+ save();VD=inPlan?day:cur();tab=0;show();
+ v.querySelector(inPlan?'.daily-target h2':'.day-head h2').focus();
+ if(notice)msg(notice);
 }
-for(var i=0;i<7;i++)(function(i){document.getElementById('t'+i).onclick=function(){tab=i;show()}})(i);
+for(var i=0;i<7;i++)(function(i){document.getElementById('t'+i).onclick=function(){
+ if(i===0&&S.start)VD=calendarOrProgressDay();
+ tab=i;show();
+}})(i);
 function applyProgress(data,ownerId){
  S=Object.assign(defaultProgress(),data);
  PlannerRecall.setOwner(ownerId);
- VD=S.start?cur():1;
+ VD=S.start?calendarOrProgressDay():1;
  tab=S.start?0:3;
  show();
  MockLinks.mount(function(){return S.links},function(links){S.links=links;save()});
