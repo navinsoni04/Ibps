@@ -16,12 +16,14 @@ const storiesRoute = '/api/success-stories';
 const slideshows = [
   { route: '/api/recall-slides', cookie: 'ibps_recall_slides', store: 'planner-recall-images' },
   { route: '/api/photo-slides', cookie: 'ibps_photo_slides', store: 'planner-photo-slides' },
+  { route: '/api/top-slides', cookie: 'ibps_top_slides', store: 'planner-top-slides' },
 ];
 type Slideshow = (typeof slideshows)[number];
 // Netlify reads this config without running the module, so use literal paths.
 export const config: Config = {
   path: ['/api/motivation', '/api/motivation/*', '/api/planner-recall', '/api/study-progress',
     '/api/recall-slides', '/api/recall-slides/*', '/api/photo-slides', '/api/photo-slides/*',
+    '/api/top-slides', '/api/top-slides/*',
     '/api/success-stories', '/api/success-stories/*'],
 };
 const itemPath = /^\/api\/motivation\/([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})(\/media)?$/;

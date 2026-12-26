@@ -24,8 +24,9 @@ async function compressSlidePhoto(file) {
 }
 
 // Photo slides saved for this browser through `endpoint`, newest first.
-// `starter` is an optional photo that ships with the site and always comes last.
-function createPhotoSlides({ panel, endpoint, label, starter }) {
+// `starter` is an optional photo that ships with the site. It comes last, unless
+// `starterFirst` is set: then it leads and shows without waiting for the server.
+function createPhotoSlides({ panel, endpoint, label, starter, starterFirst = false }) {
   const find = (name) => panel.querySelector(`[data-slide-${name}]`);
   const stage = find('stage');
   const image = find('image');
@@ -36,6 +37,7 @@ function createPhotoSlides({ panel, endpoint, label, starter }) {
   const remove = find('delete');
   const previous = find('prev');
   const next = find('next');
+  const nav = find('nav');
   const retry = find('retry');
   const status = find('status');
   const starterKey = starter && `hidden-slide:${starter.src}`;
@@ -52,7 +54,11 @@ function createPhotoSlides({ panel, endpoint, label, starter }) {
 
   // A <details> panel can be closed; any other element is always open.
   const isOpen = () => panel.open !== false;
-  const all = () => [...(slides ?? []), ...(starterShown ? [starter] : [])];
+  const all = () => {
+    const own = slides ?? [];
+    if (!starterShown) return own;
+    return starterFirst ? [starter, ...own] : [...own, starter];
+  };
 
   function message(text, canRetry = false) {
     status.textContent = text;
@@ -60,10 +66,11 @@ function createPhotoSlides({ panel, endpoint, label, starter }) {
   }
 
   function render() {
-    const total = settled ? all() : [];
+    const total = settled || starterFirst ? all() : [];
     const id = total[selected];
     stage.hidden = !id;
     remove.hidden = !id;
+    if (nav) nav.hidden = total.length < 2;
     add.disabled = busy || !slides;
     remove.disabled = busy;
     previous.disabled = busy || selected === 0;
@@ -146,7 +153,7 @@ function createPhotoSlides({ panel, endpoint, label, starter }) {
     }
     if (saved) {
       slides.sort().reverse();
-      selected = slides.indexOf(lastUpload.id);
+      selected = all().indexOf(lastUpload.id);
     }
     busy = false;
     render();
@@ -179,7 +186,7 @@ function createPhotoSlides({ panel, endpoint, label, starter }) {
     message('Photo hat rahi hai…');
     try {
       await request('/' + id, { method: 'DELETE' });
-      slides.splice(selected, 1);
+      slides.splice(slides.indexOf(id), 1);
       if (lastUpload?.id === id) {
         URL.revokeObjectURL(lastUpload.url);
         lastUpload = undefined;
@@ -220,5 +227,27 @@ function createPhotoSlides({ panel, endpoint, label, starter }) {
   retry.addEventListener('click', load);
   image.addEventListener('error', () => {
     if (image.hasAttribute('src')) message('Photo nahi khuli.', true);
+  });
+}
+
+// Swipe on phones, arrow keys on keyboards. A disabled button ignores click().
+function addSlideGestures(panel) {
+  const stage = panel.querySelector('[data-slide-stage]');
+  const previous = panel.querySelector('[data-slide-prev]');
+  const next = panel.querySelector('[data-slide-next]');
+  let start = null;
+  stage.addEventListener('touchstart', (event) => {
+    start = event.touches.length === 1 ? event.touches[0] : null;
+  }, { passive: true });
+  stage.addEventListener('touchend', (event) => {
+    if (!start) return;
+    const x = event.changedTouches[0].clientX - start.clientX;
+    const y = event.changedTouches[0].clientY - start.clientY;
+    start = null;
+    if (Math.abs(x) > 45 && Math.abs(x) > Math.abs(y) * 1.5) (x < 0 ? next : previous).click();
+  }, { passive: true });
+  stage.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowLeft') previous.click();
+    if (event.key === 'ArrowRight') next.click();
   });
 }
