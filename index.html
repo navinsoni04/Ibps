@@ -504,6 +504,7 @@ function today(){
   if(t.id=='g')h+='<div class="routine-links"><a href="/current-affairs/">Current Affairs Desk →</a></div>';
   h+=rcBox(t);
  });
+ h+='<label class="task task-pledge"><input type="checkbox" id="task-'+d+'goal"'+(S.done[d+'goal']?' checked':'')+' onchange="toggle('+d+',\'goal\')"><span>Aaj 100% task kiye to pakka selected on that day If not you wouldn&#39;t that day</span></label>';
  h+='</section>';
  h+=ownCard(d);
  h+=PlannerRecall.card('today',d,pl);
