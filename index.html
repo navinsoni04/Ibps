@@ -24,6 +24,30 @@
   </div>
  </header>
 
+ <section class="top-slides" id="top-slides" lang="hi-Latn" aria-label="Sabse upar ki photo">
+  <div data-slide-body>
+   <div class="top-slides-stage" data-slide-stage>
+    <a href="/images/asafal-vidyarthi.webp" data-slide-open target="_blank" rel="noopener" aria-label="Photo bade size mein kholo (naye tab mein)"><img src="/images/asafal-vidyarthi.webp" width="1280" height="720" decoding="async" fetchpriority="high" data-slide-image alt="असफल विद्यार्थी की पहचान — मौन व्रत। मुख्य बात: Library में बात करता है, Phone scroll करता है और 5 मिनट आराम का बहाना लेकर Library से घूमने चला जाता है। थोड़ी सी सफलता में प्रमाद कर देता है। पढ़ाई छोड़कर Extra चीजें करता है। सफल विद्यार्थी 100% task पूरा करकर ही संतुष्ट होता है। Negative लोगों और Negativity से दूर रहता है। असफल विद्यार्थी रात को 12 बजे तक Phone scroll करता रहता है। काम को हमेशा कल पर टालता है। बिना Time Table और Goal के पढ़ाई करता है। Revision और Practice से जी चुराता है।"></a>
+    <div class="top-slides-nav" data-slide-nav hidden>
+     <button type="button" data-slide-prev>← Pichhli</button>
+     <span data-slide-count aria-live="polite"></span>
+     <button type="button" data-slide-next>Agli →</button>
+    </div>
+   </div>
+   <script>
+    // If the default photo was removed in this browser, hide it before it can flash.
+    try { if (localStorage.getItem('hidden-slide:/images/asafal-vidyarthi.webp')) document.querySelector('#top-slides [data-slide-stage]').hidden = true; } catch {}
+   </script>
+   <div class="top-slides-foot">
+    <input type="file" accept="image/*" data-slide-files multiple hidden>
+    <button type="button" class="top-slides-add" data-slide-add disabled>+ Aur photo jodo</button>
+    <p data-slide-status role="status"></p>
+    <button type="button" data-slide-retry hidden>Dobara load karo</button>
+    <button type="button" data-slide-delete hidden>Photo hatao</button>
+   </div>
+  </div>
+ </section>
+
  <figure class="study-quote">
   <figcaption class="study-quote-label">पढ़ाई का नियम</figcaption>
   <span class="study-quote-mark" aria-hidden="true">“</span>
@@ -263,6 +287,7 @@
 <script src="/photo-slides.js"></script>
 <script src="/recall-slides.js"></script>
 <script src="/recall-stories.js"></script>
+<script src="/top-slides.js" defer></script>
 <script src="/bottom-slides.js" defer></script>
 <script src="/daily-request.js" defer></script>
 <script src="/topper-tips.js" defer></script>
