@@ -283,6 +283,7 @@
 <script src="/recall-notes.js"></script>
 <script src="/planner-recall.js"></script>
 <script src="/task-reminders.js"></script>
+<script src="/planner-task-layout.js"></script>
 <script src="/mock-links.js"></script>
 <script src="/photo-slides.js"></script>
 <script src="/recall-slides.js"></script>
@@ -294,7 +295,7 @@
 <script>
 if(/^#(?:confirmation_token|recovery_token)=/.test(location.hash)) location.replace('/motivation/'+location.hash);
 var TOT=240;
-function defaultProgress(){return {start:'',hours:8,weak:[],done:{},mocks:[],errs:[],dbt:[],own:[]}}
+function defaultProgress(){return {start:'',hours:8,weak:[],done:{},taskDays:{},taskOrder:{},mocks:[],errs:[],dbt:[],own:[]}}
 var S=defaultProgress();
 var save=function(){};
 var NM={q:'Quant',r:'Reasoning',e:'English',g:'GA / Banking',c:'Calculation'};
@@ -445,7 +446,8 @@ function topicOn(d,k){var p=ph(d);if(p==0){for(var i=0;i<TL.length;i++){var t=TL
  var a=[0,91,151,181,211][p];return TL[SEQ[(p-1)+'_'+k][d-a]]}
 function dueR(d){var L=(RD[d]||[]).slice();var h=Math.ceil(L.length/2);return {am:L.slice(0,h),pm:L.slice(h)}}
 function rl(L){return L.map(function(x){var t=TL[x[0]];return NM[t.k].split(' ')[0]+': '+t.n+' <b>(R'+x[1]+'/'+RCN+')</b>'})}
-function rcount(t){var n=0;t.r.forEach(function(r){var u=dueR(r),inAm=u.am.some(function(x){return x[0]==t.id});if(S.done[r+(inAm?'am':'pm')])n++});return n}
+function recallTaskKey(t,r){return r+(dueR(r).am.some(function(x){return x[0]==t.id})?'am':'pm')}
+function rcount(t){return t.r.filter(function(r){return S.done[recallTaskKey(t,r)]}).length}
 function ph(d){return d<=90?0:d<=150?1:d<=180?2:d<=210?3:4}
 function dt(d){var s=new Date(S.start+'T00:00:00');s.setDate(s.getDate()+d-1);return s}
 function fmt(o){return o.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'})}
@@ -459,7 +461,7 @@ function mockFor(d){
  if(d>=238)return {t:'Light revision only. Rest well.',m:0};
  return {t:(d%2?M:P),m:d%2?180:60};
 }
-function plan(d){
+function defaultPlan(d){
  var p=ph(d),sp=Object.assign({},SPL[p]),w=dt(d).getDay(),tot=S.hours*60;
  S.weak.forEach(function(k){sp[k]*=1.25});
  var sum=0;for(var k in sp)sum+=sp[k];
@@ -499,12 +501,13 @@ function dayNo(start=S.start){
 }
 function studyTotals(){
  var days=0,minutes=0;
- var markedDays=new Set(Object.keys(S.done).map(function(key){return parseInt(key,10)}));
+ var markedDays=new Set(Object.keys(S.done).map(scheduledTaskDay));
+ Object.keys(S.taskDays).forEach(function(key){markedDays.add(parseInt(key,10))});
  markedDays.forEach(function(day){
   if(!(day>=1&&day<=TOT))return;
   var tasks=plan(day),checked=0;
   tasks.forEach(function(task){
-   if(S.done[day+task.id]){checked++;minutes+=task.m}
+   if(S.done[task.key]){checked++;minutes+=task.m}
   });
   if(checked===tasks.length)days++;
  });
@@ -531,7 +534,7 @@ function show(){
 }
 function today(totals){
  var d=VD,pl=plan(d),h='',dn=0;
- pl.forEach(function(t){if(S.done[d+t.id])dn++});
+ pl.forEach(function(t){if(S.done[t.key])dn++});
  var P=PH[ph(d)],date=fmt(dt(d));
  h+='<section class="card day-card"><div class="day-head"><div><p class="eyebrow section-kicker">Daily study plan</p><h2 tabindex="-1">Din '+d+' <span>/ '+TOT+'</span></h2><p class="sub">'+date+'</p></div><div class="nav"><button type="button" aria-label="Pichhla din" onclick="VD=Math.max(1,VD-1);show()"'+(d==1?' disabled':'')+'>&larr;</button><button type="button" aria-label="Agla din" onclick="nx()"'+(d==TOT?' disabled':'')+'>&rarr;</button></div></div><div class="chips"><span class="pill">'+P.n+'</span><span class="pill">'+S.hours+' hrs target</span></div><p class="sub day-note">'+P.d+'</p></section>';
  h+='<blockquote class="routine-motto" lang="hi"><p>जो अच्छा है, ढकेलो; जो अच्छा नहीं है, नहीं खो — ज़िद्दी।</p><p><strong>यही डिसिप्लिन है।</strong></p></blockquote>';
@@ -539,9 +542,11 @@ function today(totals){
  h+=skillDayCard(d,pl);
  var du=due().length;if(du)h+='<div class="card day-alert"><b>'+du+' galat sawal aaj revise karne hain</b> <small class="sub">(Log tab &rarr; Error notebook)</small></div>';
  h+=fireCard(d);
- h+='<section class="card target-card daily-target"><div class="target-head"><div><h2 tabindex="-1" aria-describedby="target-date">Aaj ka target</h2><p class="sub target-date" id="target-date">Din '+d+' · '+date+'</p></div><span class="pill">'+dn+' / '+pl.length+' tasks</span></div><progress class="bar" aria-label="Aaj ke tasks complete" value="'+dn+'" max="'+pl.length+'"></progress>';
+ h+='<section class="card target-card daily-target"><div class="target-head"><div><h2 tabindex="-1" aria-describedby="target-date">Aaj ka target</h2><p class="sub target-date" id="target-date">Din '+d+' · '+date+'</p></div><span class="pill">'+dn+' / '+pl.length+' tasks</span></div>' + PlannerTaskMove.notice(d);
+ if(pl.length)h+='<progress class="bar" aria-label="Aaj ke tasks complete" value="'+dn+'" max="'+pl.length+'"></progress>';
+ else h+='<p class="sub">Is din koi built-in task nahi hai.</p>';
  pl.forEach(function(t){
-  h+='<div class="task-entry">'+taskPrep()+'<label class="task'+(S.done[d+t.id]?' done':'')+'"><input type="checkbox" id="task-'+d+t.id+'" '+(S.done[d+t.id]?'checked':'')+' onchange="toggle('+d+',\''+t.id+'\')"><span class="t"><span class="pill'+(t.id=='m'?' mock':'')+'">'+t.s+'</span><b>'+t.t+'</b><small>'+t.x+'</small></span></label>'+taskReminders(t.id)+'</div>';
+  h+=taskEntry(t,d);
   if(t.id=='e')h+='<div class="routine-links">'+ENGLISH_LINKS+'</div>';
   if(t.id=='g')h+='<div class="routine-links"><a href="/current-affairs/">Current Affairs Desk →</a></div>';
   h+=rcBox(t);
@@ -571,7 +576,7 @@ function planTab(){
  h+=skillRoadmapCard();
  PH.forEach(function(p,i){
   h+='<div class="card"><h2>'+p.n+'</h2><div class="sub">Din '+p.a+'-'+p.b+' ('+fmt(dt(p.a))+' se '+fmt(dt(p.b))+')<br>'+p.d+'</div>';
-  var ms=[];for(var d=p.a;d<=p.b;d++){var m=mockFor(d);if(m&&m.m)ms.push([d,m.t])}
+  var ms=[];for(var d=p.a;d<=p.b;d++)plan(d).forEach(function(t){if(t.id=='m'&&t.m)ms.push([d,t.t])});
   h+='<details><summary>Mock tests ('+ms.length+')</summary><div class="ov">';
   ms.forEach(function(m){h+='<div class="row"><span>'+fmt(dt(m[0]))+' (Din '+m[0]+')</span><span style="text-align:right">'+m[1]+'</span></div>'});
   h+='</div></details></div>';
@@ -599,8 +604,8 @@ function syl(){
  ['q','r','e','g'].forEach(function(k){
   h+='<div class="card syl"><details'+(k=='q'?' open':'')+'><summary>'+({q:'Quantitative Aptitude / Data Analysis',r:'Reasoning Ability + Computer Aptitude',e:'English Language',g:'General / Economy / Banking Awareness'})[k]+'</summary>';
   TL.filter(function(t){return t.k==k}).forEach(function(t){
-   var n=rcount(t),nx=t.r.filter(function(r){return r>=cd})[0];
-   h+='<div style="padding:8px 0;border-top:1px solid var(--bd)"><b>'+t.n+'</b><div class="chips" style="margin:4px 0"><span class="pill"'+(t.f==3?' style="background:var(--mk);color:#fff"':'')+'>PYQ: '+FL[t.f]+'</span><span class="pill">'+LV[t.l]+'</span><span class="pill">'+XS[t.x]+'</span><span class="pill">Din '+t.a+'-'+t.b+'</span></div><small class="sub">'+t.q+(nx?' | Agla recall: Din '+nx:'')+'</small><div style="display:flex;align-items:center;gap:8px;margin-top:4px"><div class="bar" style="flex:1"><i style="width:'+n*4+'%"></i></div><small>R '+n+'/'+RCN+'</small></div><details class="rci"'+(RecallNotes.editing('syl',t.n)?' open':'')+'><summary>&#9889; Quick Recall</summary>'+RecallNotes.html('syl',t.n,rnOf(t))+'</details></div>';
+   var n=rcount(t),nx=Math.min(...t.r.map(function(r){return scheduledTaskDay(recallTaskKey(t,r))}).filter(function(r){return r>=cd}));
+   h+='<div style="padding:8px 0;border-top:1px solid var(--bd)"><b>'+t.n+'</b><div class="chips" style="margin:4px 0"><span class="pill"'+(t.f==3?' style="background:var(--mk);color:#fff"':'')+'>PYQ: '+FL[t.f]+'</span><span class="pill">'+LV[t.l]+'</span><span class="pill">'+XS[t.x]+'</span><span class="pill">Din '+t.a+'-'+t.b+'</span></div><small class="sub">'+t.q+(Number.isFinite(nx)?' | Agla recall: Din '+nx:'')+'</small><div style="display:flex;align-items:center;gap:8px;margin-top:4px"><div class="bar" style="flex:1"><i style="width:'+n*4+'%"></i></div><small>R '+n+'/'+RCN+'</small></div><details class="rci"'+(RecallNotes.editing('syl',t.n)?' open':'')+'><summary>&#9889; Quick Recall</summary>'+RecallNotes.html('syl',t.n,rnOf(t))+'</details></div>';
   });
   h+='</details></div>';
  });
@@ -609,10 +614,10 @@ function syl(){
 function prog(){
  var dn=0,all=0,md=0,ma=0,per=[];
  for(var d=1;d<=TOT;d++){
-  var p=plan(d);p.forEach(function(t){all++;if(S.done[d+t.id]){dn++;if(t.id=='m')md++}if(t.id=='m')ma++})}
+  var p=plan(d);p.forEach(function(t){all++;if(S.done[t.key]){dn++;if(t.id=='m')md++}if(t.id=='m')ma++})}
  var n=Math.min(TOT,Math.max(0,dayNo())),exp=0;
  for(d=1;d<=n;d++)plan(d).forEach(function(t){exp++});
- var cur=0;for(d=1;d<=n;d++)plan(d).forEach(function(t){if(S.done[d+t.id])cur++});
+ var cur=0;for(d=1;d<=n;d++)plan(d).forEach(function(t){if(S.done[t.key])cur++});
  var pct=function(a,b){return b?Math.round(a*100/b):0};
  var h='<div class="card"><h2>Overall progress</h2><div class="bar"><i style="width:'+pct(dn,all)+'%"></i></div><div class="sub" style="margin-top:6px">'+dn+' / '+all+' tasks complete ('+pct(dn,all)+'%)</div></div>';
  h+='<div class="card"><h2>Ab tak ka track</h2><div class="bar"><i style="width:'+pct(cur,exp)+'%"></i></div><div class="sub" style="margin-top:6px">'+(n<1?'Plan abhi shuru nahi hua':'Din 1-'+n+': '+cur+' / '+exp+' tasks ('+pct(cur,exp)+'%)')+'</div></div>';
@@ -643,7 +648,7 @@ function fireCard(d){
   +'<p class="fire-recall-tip" lang="hi-Latn">Naya jo seekha, uski photo le lo. Recall ke waqt kaam aayegi.</p></div></section>'}
 function fireNext(){var el=document.getElementById('fire-card');if(!el)return;FO++;el.outerHTML=fireCard(VD);var b=document.querySelector('#fire-card .fire-next');if(b)b.focus()}
 var MQ=['Aaj ka ek din skip = 8 ghante peeche. Lakhon competitors aaj bhi padh rahe hain.','Jo aaj aaram chunega, wo interview call ka intezaar karega. Jo mehnat chunega, wo joining letter ka.','Sapna wo nahi jo neend mein aaye, sapna wo hai jo neend na aane de. (APJ Abdul Kalam)','Motivation par mat jeeyo, system par jeeyo. Bas aaj ke tasks par tick lagao.','Galti mock mein ho jaye, exam hall mein nahi. Isliye har mock ko asli exam samjho.','8 mahine ki mehnat, poori zindagi ki surakshit naukri. Sauda mehnga nahi hai.','Cut-off sirf ek number hai. Roz ka target poora karo, number khud aa jayega.','Thak gaye ho? Rest lo, quit mat karo.','Aaj ka 1% behtar, 240 din mein bahut bada fark.','Result ke din ya to bahana hoga ya selection. Tum kaunsa chunoge?','Jab man na kare, tab padhna hi asli taakat hai. Aaj wahi din hai.','Topper aur tum mein fark talent ka nahi, roz ke discipline ka hai.'];
-function dd2(d){var p=plan(d);if(!p.length)return false;var n=0;p.forEach(function(t){if(S.done[d+t.id])n++});return n*2>=p.length}
+function dd2(d){var p=plan(d);if(!p.length)return false;var n=0;p.forEach(function(t){if(S.done[t.key])n++});return n*2>=p.length}
 function motCard(d,totals){
  return '<div class="card motivation-note"><p class="eyebrow section-kicker">Daily reminder</p><p class="daily-quote">'+MQ[d%MQ.length]+'</p>'+(S.why?'<div class="sub">Meri wajah: <b>'+esc(S.why)+'</b></div>':'')+'<div class="chips"><span class="pill">Poore kiye din: '+totals.days+'/'+TOT+'</span><span class="pill">'+Math.round(totals.minutes/60)+' ghante padhe</span><span class="pill">'+S.mocks.length+' mocks</span><span class="pill">'+Math.max(0,TOT-d)+' din bache</span></div></div>'}
 function anal(){
@@ -695,7 +700,7 @@ function ownDel(id,d){
  save();show();msg('Task hata diya');
  var f=document.getElementById('own-t');if(f)f.focus({preventScroll:true});
 }
-function dayComplete(d){var p=plan(d);for(var i=0;i<p.length;i++)if(!S.done[d+p[i].id])return false;return true}
+function dayComplete(d){var p=plan(d);for(var i=0;i<p.length;i++)if(!S.done[p[i].key])return false;return true}
 function firstOpen(){for(var d=1;d<=TOT;d++)if(!dayComplete(d))return d;return TOT+1}
 function cur(){return Math.min(TOT,firstOpen())}
 function validPlanDay(day){return day>=1&&day<=TOT}

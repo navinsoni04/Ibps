@@ -249,7 +249,18 @@ progress.bar::-moz-progress-bar { border-radius: 99px; background: var(--ac); }
 .task-prep-breathe { white-space: nowrap; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
 .target-card .task { display: flex; align-items: flex-start; gap: .65rem; margin: 0; padding: .75rem .2rem; cursor: pointer; }
 .daily-target .task { padding-block: 11px 10px; }
-.daily-target .bar + .task-entry > .task { margin-block: -2px 2px; padding-block-end: 11px; }
+.daily-target .bar + .task-entry .task { margin-block: -2px 2px; padding-block-end: 11px; }
+.task-row { display: flex; align-items: flex-start; gap: .5rem; }
+.task-row .task { flex: 1; min-width: 0; }
+.task-origin { color: var(--mu); font-size: .75rem; }
+.task-move { flex: none; min-height: 2.75rem; padding: .35rem .65rem; border: 1px solid var(--bd); border-radius: .55rem; background: var(--card); color: var(--ac); font-size: .8rem; font-weight: 700; }
+.task-row .task-move { margin-top: .55rem; }
+.task-move:hover { border-color: var(--ac); background: var(--rc); }
+.task-move-notice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem; margin-bottom: .65rem; padding: .5rem .65rem; border-radius: .65rem; background: var(--rc); font-size: .85rem; }
+.task-move-dialog.card { width: min(28rem, calc(100% - 2rem)); max-height: calc(100% - 2rem); margin: auto; color: var(--tx); overflow-wrap: anywhere; }
+.task-move-dialog::backdrop { background: #121d16a6; }
+.task-move-name { color: var(--mu); }
+.task-move-actions { display: flex; gap: .5rem; margin-top: .35rem; }
 .task input { width: 1.25rem; height: 1.25rem; margin: .08rem 0 0; flex: none; }
 .task .t { color: var(--tx); }
 .task.done .t b { color: var(--mu); text-decoration: line-through; }
