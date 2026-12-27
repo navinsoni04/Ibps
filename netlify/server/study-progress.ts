@@ -18,6 +18,19 @@ const mapOf = (value: unknown, key: (key: string) => boolean, valid: (item: unkn
 const onlyKeys = (value: Record<string, unknown>, fields: string[]) => Object.keys(value).every((key) => fields.includes(key));
 
 const dayNumber = (value: unknown) => typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 240;
+const planDay = (key: string) => /^[1-9]\d{0,2}$/.test(key) && Number(key) <= 240;
+const taskKey = (key: string) => /^(?:[1-9]\d?|1\d{2}|2[0-3]\d|240)(?:[mcqregiw]|mm|rv|am|pm)$/.test(key);
+
+function isTaskLayout(days: unknown, order: unknown) {
+  if (days !== undefined && !mapOf(days, taskKey, (day) => dayNumber(day) && day !== 0)) return false;
+  if (order === undefined) return true;
+  if (!isRecord(order)) return false;
+  const moves = isRecord(days) ? days : {};
+  return Object.entries(order).every(([day, keys]) => planDay(day) && Array.isArray(keys)
+    && keys.length <= 2880 && new Set(keys).size === keys.length
+    && keys.every((key) => typeof key === 'string' && taskKey(key)
+      && (moves[key] ?? parseInt(key, 10)) === Number(day)));
+}
 
 function isOwnTask(item: unknown) {
   return isRecord(item) && onlyKeys(item, ['id', 't', 'm', 'd', 'x'])
@@ -56,7 +69,8 @@ export function isProgress(area: string, value: unknown): value is Record<string
     return onlyKeys(value, ['done']) && mapOf(value.done, (key) => /^[a-z0-9][a-z0-9-]{0,79}$/.test(key), tick);
   }
   if (area === 'planner') {
-    return onlyKeys(value, ['start', 'hours', 'why', 'weak', 'done', 'dbt', 'errs', 'mocks', 'own', 'links'])
+    return onlyKeys(value, ['start', 'hours', 'why', 'weak', 'done', 'dbt', 'errs', 'mocks', 'own', 'links', 'taskDays', 'taskOrder'])
+      && isTaskLayout(value.taskDays, value.taskOrder)
       && (value.links === undefined || (Array.isArray(value.links) && value.links.length <= 10 && value.links.every(isMockLink)))
       && (value.own === undefined || (Array.isArray(value.own) && value.own.length <= 200 && value.own.every(isOwnTask)))
       && (value.start === '' || isDate(value.start)) && [6, 7, 8, 9, 10].some((hours) => hours === value.hours)

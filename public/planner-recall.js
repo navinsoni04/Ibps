@@ -4,10 +4,11 @@ var PlannerRecall=(function(){
 
  function topics(day,tasks,studiedOnly){
   return tasks.flatMap(function(task){
-   if(!['c','q','r','e','g','i'].includes(task.id)||(studiedOnly&&!S.done[day+task.id]))return [];
-   var rows=[{id:task.id,subject:NM[task.id]||'Interview',title:task.rc.h,notes:task.rc.p}];
-   if(task.id==='e')rows.push({id:'english',subject:'English routine',title:'Editorial / Perfection Class',notes:[ENGLISH_ROUTINE]});
-   if(task.id==='g')rows.push({id:'affairs',subject:'Current Affairs',title:'Daily news & banking updates',notes:['Apne notes ya quiz se 3 zaroori facts check karo.']});
+   if(!['c','q','r','e','g','i'].includes(task.id)||(studiedOnly&&!S.done[task.key]))return [];
+   var prefix=task.origin===day?'':String(task.origin);
+   var rows=[{id:prefix+task.id,subject:NM[task.id]||'Interview',title:task.rc.h,notes:task.rc.p}];
+   if(task.id==='e')rows.push({id:prefix+'english',subject:'English routine',title:'Editorial / Perfection Class',notes:[ENGLISH_ROUTINE]});
+   if(task.id==='g')rows.push({id:prefix+'affairs',subject:'Current Affairs',title:'Daily news & banking updates',notes:['Apne notes ya quiz se 3 zaroori facts check karo.']});
    return rows;
   });
  }
