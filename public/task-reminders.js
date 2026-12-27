@@ -27,3 +27,8 @@ function taskReminders(taskId) {
 function taskPrep() {
   return '<p class="task-prep" lang="en"><span class="task-prep-time">5min</span> <span>plan what to do next and prepare content <span class="task-prep-breathe">+ deep breathing</span></span></p>';
 }
+
+// Har task ke bagal mein dikhne wali pink line
+function taskMind() {
+  return '<p class="task-mind" lang="hi-Latn">Mind ke thoughts ko <strong>positive</strong> me badlo</p>';
+}

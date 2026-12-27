@@ -29,7 +29,7 @@ function taskEntry(task, day) {
         <span class="t"><span class="pill${task.id === 'm' ? ' mock' : ''}">${task.s}</span>${TaskPriority.badge(S.taskPriority[task.key])}${origin}<b>${task.t}</b><small>${task.x}</small></span>
       </label>
       <button type="button" class="task-move" data-move-task="${task.key}" aria-haspopup="dialog" aria-label="Move ${esc(task.t)}${task.origin === day ? '' : ` (Din ${task.origin} se)`}">Move</button>
-    </div>${taskReminders(task.id)}
+    </div>${taskMind()}${taskReminders(task.id)}
   </div>`;
 }
 

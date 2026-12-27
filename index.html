@@ -671,7 +671,7 @@ function ownCard(d){
   h+='<div class="own-meta"><span class="pill">'+dn+' / '+L.length+' tasks</span>'+(mn?'<span class="pill">'+mn+' min</span>':'')+'</div>'+TaskPriority.button('own',L.length)+'<progress class="bar" aria-label="Apne tasks complete" value="'+dn+'" max="'+L.length+'"></progress>';
   L.forEach(function(o){
    var k='own-'+d+'-'+o.id;
-   h+='<div class="task-entry">'+taskPrep()+'<div class="own-row"><label class="task'+(o.x[d]?' done':'')+'"><input type="checkbox" id="'+k+'"'+(o.x[d]?' checked':'')+' onchange="ownTog(\''+o.id+'\','+d+')"><span class="t"><span class="pill">'+(o.d==0?'ROZ':'MERA')+'</span>'+TaskPriority.badge(o.p)+'<b>'+esc(o.t)+'</b>'+(o.m?'<small>'+o.m+' min</small>':'')+'</span></label><button type="button" class="own-del" onclick="ownDel(\''+o.id+'\','+d+')" aria-label="Hatao: '+esc(o.t)+'">Hatao</button></div>'+taskReminders('personal')+'</div>';
+   h+='<div class="task-entry">'+taskPrep()+'<div class="own-row"><label class="task'+(o.x[d]?' done':'')+'"><input type="checkbox" id="'+k+'"'+(o.x[d]?' checked':'')+' onchange="ownTog(\''+o.id+'\','+d+')"><span class="t"><span class="pill">'+(o.d==0?'ROZ':'MERA')+'</span>'+TaskPriority.badge(o.p)+'<b>'+esc(o.t)+'</b>'+(o.m?'<small>'+o.m+' min</small>':'')+'</span></label><button type="button" class="own-del" onclick="ownDel(\''+o.id+'\','+d+')" aria-label="Hatao: '+esc(o.t)+'">Hatao</button></div>'+taskMind()+taskReminders('personal')+'</div>';
   });
  }else h+='<p class="sub own-empty">Is din ke liye abhi koi apna task nahi hai.</p>';
  if(nx)h+='<p class="sub own-next">Din '+(d+1)+' ke liye '+nx+' task pehle se plan kiye hain.</p>';
