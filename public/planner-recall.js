@@ -1,5 +1,5 @@
 var PlannerRecall=(function(){
- var root=document.getElementById('v'),days=new Map(),active;
+ var root=document.getElementById('v'),days=new Map(),active,revisions,firstLoad;
  var morningMinutes=10;
 
  function topics(day,tasks,studiedOnly){
@@ -33,8 +33,9 @@ var PlannerRecall=(function(){
   return html+'</ul><p class="sub recall-status" data-recall-status role="status"></p><button class="btn btn-secondary recall-retry" type="button" data-recall-retry hidden>Dobara load karo</button></section>';
  }
 
- function draw(){
-  if(!active)return;
+ function draw(state){
+  if(state===revisions){PlannerRevisions.draw(state);return;}
+  if(state!==active)return;
   root.querySelectorAll('[data-recall-list]').forEach(function(panel){
    var slot=panel.dataset.recallList,items=panel.querySelectorAll('[data-recall-item]'),count=0,saving=false;
    items.forEach(function(input){
@@ -52,11 +53,12 @@ var PlannerRecall=(function(){
   });
  }
 
- async function load(state){
+ async function load(state,ready){
   state.status='loading';
-  if(active===state)draw();
+  draw(state);
   try{
-   var response=await fetch(state.url,{headers:state.headers});
+   await ready;
+   var response=await fetch(state.url,{headers:state.headers,signal:AbortSignal.timeout(12000)});
    if(!response.ok)throw new Error();
    var items=await response.json();
    if(!Array.isArray(items))throw new Error();
@@ -65,16 +67,33 @@ var PlannerRecall=(function(){
   }catch{
    state.status='error';
   }
-  if(active===state)draw();
+  draw(state);
  }
 
- function mount(start,day){
+ function stateFor(start,day){
   var query=new URLSearchParams({start:start,day:day}).toString();
-  active=days.get(query);
-  if(active){draw();return;}
-  active={url:'/api/planner-recall?'+query,headers:{'X-Study-Owner':owner},query:query,checked:new Set(),pending:new Map(),errors:new Set()};
-  days.set(query,active);
-  load(active);
+  var state=days.get(query);
+  if(state)return state;
+  state={url:'/api/planner-recall?'+query,headers:{'X-Study-Owner':owner},query:query,checked:new Set(),pending:new Map(),errors:new Set()};
+  days.set(query,state);
+  // The first read can establish the guest cookie used by both checklists.
+  if(firstLoad)load(state,firstLoad);
+  else firstLoad=load(state);
+  return state;
+ }
+
+ function mount(start,day,hasRevisions){
+  active=stateFor(start,day);
+  revisions=hasRevisions?stateFor(start,0):null;
+  draw(active);
+  if(revisions)draw(revisions);
+ }
+
+ function clear(){
+  days.clear();
+  active=null;
+  revisions=null;
+  firstLoad=null;
  }
 
  var owner='guest';
@@ -82,33 +101,35 @@ var PlannerRecall=(function(){
   var next=accountId||'guest';
   if(next===owner)return;
   owner=next;
-  days.clear();
-  active=null;
+  clear();
  }
 
  async function importBrowser(accountId){
   var response=await fetch('/api/planner-recall',{method:'POST',headers:{'X-Study-Owner':accountId},signal:AbortSignal.timeout(12000)});
   if(!response.ok)throw new Error();
   var query=active&&new URLSearchParams(active.query);
-  days.clear();
-  active=null;
-  if(query)mount(query.get('start'),query.get('day'));
+  var hasRevisions=Boolean(revisions);
+  clear();
+  if(query)mount(query.get('start'),query.get('day'),hasRevisions);
  }
 
  root.addEventListener('click',function(event){
-  if(event.target.closest('[data-recall-retry]')&&active?.status==='error')load(active);
+  var retry=event.target.closest('[data-recall-retry]');
+  if(!retry)return;
+  var state=retry.closest('.revision-log')?revisions:active;
+  if(state?.status==='error')load(state);
  });
 
  root.addEventListener('change',async function(event){
-  var input=event.target,key=input.dataset.recallItem,state=active;
+  var input=event.target,key=input.dataset.recallItem,state=key?.startsWith('revision:')?revisions:active;
   if(!key||state?.status!=='ready')return;
-  if(state.pending.has(key)){draw();return;}
+  if(state.pending.has(key)){draw(state);return;}
   var checked=input.checked,slot=key.split(':')[0];
   state.errors.delete(slot);
   state.pending.set(key,checked);
-  draw();
+  draw(state);
   try{
-   var response=await fetch(state.url+'&item='+encodeURIComponent(key),{method:checked?'PUT':'DELETE',headers:state.headers});
+   var response=await fetch(state.url+'&item='+encodeURIComponent(key),{method:checked?'PUT':'DELETE',headers:state.headers,signal:AbortSignal.timeout(12000)});
    if(!response.ok)throw new Error();
    if(checked)state.checked.add(key);
    else state.checked.delete(key);
@@ -116,7 +137,7 @@ var PlannerRecall=(function(){
    state.errors.add(slot);
   }finally{
    state.pending.delete(key);
-   if(active===state)draw();
+   draw(state);
   }
  });
 
