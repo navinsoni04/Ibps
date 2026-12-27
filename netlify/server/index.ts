@@ -92,22 +92,24 @@ async function plannerRecall(request: Request, context: Context, url: URL) {
   const item = url.searchParams.get('item') ?? '';
   // Day zero holds plan-wide revision checkpoints, apart from daily recall checks.
   const revisions = dayParam === '0';
+  // The month tracker reads every day of a plan at once.
+  const everyDay = method === 'GET' && dayParam === 'all';
   const validItem = revisions
     ? /^revision:[cqregi]:[a-z0-9-]{1,120}:(2|4|7|15|30)$/.test(item)
     : /^(yesterday|today):(?:[1-9]\d?|1\d{2}|2[0-3]\d|240)?(c|q|r|e|g|i|english|affairs)$/.test(item)
       && (day !== 1 || !item.startsWith('yesterday:'));
   if (!isDate(planStart) ||
-      (!revisions && (!/^\d{1,3}$/.test(dayParam) || day < 1 || day > 240)) ||
+      (!revisions && !everyDay && (!/^\d{1,3}$/.test(dayParam) || day < 1 || day > 240)) ||
       (method !== 'GET' && !validItem)) {
     return json({ error: 'Invalid recall checklist.' }, 400);
   }
 
   if (ownerId) {
     const scope = and(eq(accountRecallChecks.ownerId, ownerId), eq(accountRecallChecks.planStart, planStart),
-      eq(accountRecallChecks.day, day));
+      everyDay ? undefined : eq(accountRecallChecks.day, day));
     if (method === 'GET') {
-      const rows = await db().select({ item: accountRecallChecks.item }).from(accountRecallChecks).where(scope);
-      return json(rows.map((row) => row.item));
+      const rows = await db().select({ day: accountRecallChecks.day, item: accountRecallChecks.item }).from(accountRecallChecks).where(scope);
+      return json(rows.map((row) => everyDay ? `${row.day}:${row.item}` : row.item));
     }
     if (method === 'PUT') {
       await db().insert(accountRecallChecks).values({ ownerId, planStart, day, item }).onConflictDoNothing();
@@ -125,10 +127,10 @@ async function plannerRecall(request: Request, context: Context, url: URL) {
   }
 
   const scope = and(eq(plannerRecallChecks.browserId, browserId), eq(plannerRecallChecks.planStart, planStart),
-    eq(plannerRecallChecks.day, day));
+    everyDay ? undefined : eq(plannerRecallChecks.day, day));
   if (method === 'GET') {
-    const rows = await db().select({ item: plannerRecallChecks.item }).from(plannerRecallChecks).where(scope);
-    return json(rows.map((row) => row.item));
+    const rows = await db().select({ day: plannerRecallChecks.day, item: plannerRecallChecks.item }).from(plannerRecallChecks).where(scope);
+    return json(rows.map((row) => everyDay ? `${row.day}:${row.item}` : row.item));
   }
   if (method === 'PUT') {
     await db().insert(plannerRecallChecks).values({ browserId, planStart, day, item }).onConflictDoNothing();
