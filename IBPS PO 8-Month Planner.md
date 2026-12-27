@@ -11,3 +11,5 @@ Roz ke English block mein editorial ya Nimisha Bansal Ma’am ki Perfection Clas
 **Discipline:** [Duty Mode](/focus/) mein focus timer chalao. Phone pe koi aur app khologe toh timer ruk jayega aur wapas aane pe poochega ki kyon gaye the. Saath mein 60-second reset, if-then rules, officer routine streak aur weekly distraction report bhi milti hai.
 
 **Priority order:** Aaj tab mein "Priority se lagao" dabao, har task ko High, Medium ya Low do. High wale apne aap upar aate hain; phir ⠿ pakad ke ya ↑ ↓ se order badal kar save karo. Priority sirf usi din ke tasks par lagti hai; apne "Roz" wale tasks ki priority har din rehti hai.
+
+**Month tracker:** Aaj tab mein is mahine ka aur Progress tab mein har mahine ka tracker hai. Har din ki blue line utni bharti hai jitna % kaam hua: saare tasks, kal ka recall, aaj ka recall aur us din ke due revisions milakar.

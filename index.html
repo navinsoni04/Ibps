@@ -288,6 +288,7 @@
 <script src="/skill-practice.js"></script>
 <script src="/recall-notes.js"></script>
 <script src="/planner-revisions.js"></script>
+<script src="/month-tracker.js"></script>
 <script src="/planner-recall.js"></script>
 <script src="/task-reminders.js"></script>
 <script src="/task-priority.js"></script>
@@ -545,6 +546,7 @@ function today(totals){
  pl.forEach(function(t){if(S.done[t.key])dn++});
  var P=PH[ph(d)],date=fmt(dt(d));
  h+='<section class="card day-card"><div class="day-head"><div><p class="eyebrow section-kicker">Daily study plan</p><h2 tabindex="-1">Din '+d+' <span>/ '+TOT+'</span></h2><p class="sub">'+date+'</p></div><div class="nav"><button type="button" aria-label="Pichhla din" onclick="VD=Math.max(1,VD-1);show()"'+(d==1?' disabled':'')+'>&larr;</button><button type="button" aria-label="Agla din" onclick="nx()"'+(d==TOT?' disabled':'')+'>&rarr;</button></div></div><div class="chips"><span class="pill">'+P.n+'</span><span class="pill">'+S.hours+' hrs target</span></div><p class="sub day-note">'+P.d+'</p></section>';
+ h+=MonthTracker.card(d);
  h+=PlannerRevisions.card();
  h+='<blockquote class="routine-motto" lang="hi"><p>जो अच्छा है, ढकेलो; जो अच्छा नहीं है, नहीं खो — ज़िद्दी।</p><p><strong>यही डिसिप्लिन है।</strong></p></blockquote>';
  h+=PlannerRecall.card('yesterday',d,d>1?plan(d-1):[]);
@@ -631,7 +633,9 @@ function prog(){
  var h='<div class="card"><h2>Overall progress</h2><div class="bar"><i style="width:'+pct(dn,all)+'%"></i></div><div class="sub" style="margin-top:6px">'+dn+' / '+all+' tasks complete ('+pct(dn,all)+'%)</div></div>';
  h+='<div class="card"><h2>Ab tak ka track</h2><div class="bar"><i style="width:'+pct(cur,exp)+'%"></i></div><div class="sub" style="margin-top:6px">'+(n<1?'Plan abhi shuru nahi hua':'Din 1-'+n+': '+cur+' / '+exp+' tasks ('+pct(cur,exp)+'%)')+'</div></div>';
  h+='<div class="card"><h2>Mocks</h2><div class="sub">'+md+' / '+ma+' mock tasks complete</div></div>';
+ h+=MonthTracker.card();
  v.innerHTML=h;
+ PlannerRecall.mountTracker(S.start);
 }
 var FIRE_OATHS=['उन 4-5 लोगों का मज़ाक बनाना है जिन्होंने कभी मेरा मज़ाक बना कर रख दिया था। जब न्यूज़ चैनल पर <span lang="en">AIR</span> वाले <span lang="en">UPSC</span> टॉपर का इंटरव्यू आएगा, तब यही बात बोलनी है — ताकि मज़ाक उनका बने। जैसे अंकित और…','तू भोला था रे। जो तुझे इग्नोर करते हैं, <span lang="en">value</span> नहीं देते — अब उनका मुँह भी बंद करना है। अब रोज़ मेहंदी कलमों से लगेगी मेरे हाथों में।'];
 var FIRE_Q=['जिन्होंने हँसी उड़ाई थी, उन्हें तालियाँ बजाने पर मजबूर करना है। जवाब ज़ुबान से नहीं, <span lang="en">result</span> से दूँगा।','शोर मत मचाओ, चुपचाप तैयारी करो — <span lang="en">selection</span> खुद शोर मचा देगा।','जिस दिन <span lang="en">merit list</span> में नाम आएगा, उस दिन रिश्तेदार भी कहेंगे — हमें तो पहले से पता था।','आज जो <span lang="en">reel</span> देख रहा है, कल वो तेरी <span lang="en">success story</span> की <span lang="en">reel</span> देखेगा।','तू थका नहीं है, तू बस रुका है। उठ — अभी तेरा नाम <span lang="en">result</span> में लिखा जाना बाकी है।','लोग कहते थे "तुझसे नहीं होगा"। यही लाइन अब मेरा <span lang="en">alarm</span> है।','नींद तब आएगी जब <span lang="en">joining letter</span> हाथ में होगा। तब तक हर रात किताबों के नाम।','जो आज मुझे <span lang="en">ignore</span> कर रहे हैं, कल मेरी <span lang="en">appointment</span> लेने को <span lang="en">line</span> में खड़े होंगे।','हारना मंज़ूर है, पर बिना लड़े हार मान लेना — कभी नहीं।','मज़ाक उड़ाने वालों की भीड़ होती है, इतिहास अकेले चलने वाले बनाते हैं।','दर्द को ईंधन बना — हर ताना एक और घंटा पढ़ाई।','मेरी चुप्पी को कमज़ोरी मत समझना, ये तूफ़ान से पहले की शांति है।','माँ-बाप की आँखों में जो आँसू आएँ, वो सिर्फ़ खुशी के हों — इसलिए आज का एक भी <span lang="en">task</span> नहीं छूटेगा।','जब सब सो रहे हों, तब पढ़ने वाला ही वो बनता है जिसे सब जानना चाहते हैं।'];

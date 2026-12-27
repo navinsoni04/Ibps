@@ -113,6 +113,7 @@
 <script src="/skill-practice.js"></script>
 <script src="/recall-notes.js"></script>
 <script src="/planner-revisions.js"></script>
+<script src="/month-tracker.js"></script>
 <script src="/planner-recall.js"></script>
 <script src="/task-reminders.js"></script>
 <script src="/task-priority.js"></script>
@@ -363,6 +364,7 @@ function today(totals){
  pl.forEach(function(t){if(S.done[t.key])dn++});
  var P=PH[ph(d)],date=fmt(dt(d));
  h+='<section class="card day-card"><div class="day-head"><div><p class="eyebrow section-kicker">Daily study plan</p><h2 tabindex="-1">Din '+d+' <span>/ '+TOT+'</span></h2><p class="sub">'+date+'</p></div><div class="nav"><button type="button" aria-label="Pichhla din" onclick="VD=Math.max(1,VD-1);show()"'+(d==1?' disabled':'')+'>&larr;</button><button type="button" aria-label="Agla din" onclick="nx()"'+(d==TOT?' disabled':'')+'>&rarr;</button></div></div><div class="chips"><span class="pill">'+P.n+'</span><span class="pill">'+S.hours+' hrs target</span></div><p class="sub day-note">'+P.d+'</p></section>';
+ h+=MonthTracker.card(d);
  h+=PlannerRevisions.card();
  h+='<blockquote class="routine-motto" lang="hi"><p>जो अच्छा है, ढकेलो; जो अच्छा नहीं है, नहीं खो — ज़िद्दी।</p><p><strong>यही डिसिप्लिन है।</strong></p></blockquote>';
  h+=PlannerRecall.card('yesterday',d,d>1?plan(d-1):[]);
@@ -446,7 +448,9 @@ function prog(){
  var h='<div class="card"><h2>Overall progress</h2><div class="bar"><i style="width:'+pct(dn,all)+'%"></i></div><div class="sub" style="margin-top:6px">'+dn+' / '+all+' tasks complete ('+pct(dn,all)+'%)</div></div>';
  h+='<div class="card"><h2>Ab tak ka track</h2><div class="bar"><i style="width:'+pct(cur,exp)+'%"></i></div><div class="sub" style="margin-top:6px">'+(n<1?'Plan abhi shuru nahi hua':'Din 1-'+n+': '+cur+' / '+exp+' tasks ('+pct(cur,exp)+'%)')+'</div></div>';
  h+='<div class="card"><h2>Mocks</h2><div class="sub">'+md+' / '+ma+' mock tasks complete</div></div>';
+ h+=MonthTracker.card();
  v.innerHTML=h;
+ PlannerRecall.mountTracker(S.start);
 }
 var MQ=['Aaj ka ek din skip = 8 ghante peeche. Lakhon competitors aaj bhi padh rahe hain.','Jo aaj aaram chunega, wo interview call ka intezaar karega. Jo mehnat chunega, wo joining letter ka.','Sapna wo nahi jo neend mein aaye, sapna wo hai jo neend na aane de. (APJ Abdul Kalam)','Motivation par mat jeeyo, system par jeeyo. Bas aaj ke tasks par tick lagao.','Galti mock mein ho jaye, exam hall mein nahi. Isliye har mock ko asli exam samjho.','8 mahine ki mehnat, poori zindagi ki surakshit naukri. Sauda mehnga nahi hai.','Cut-off sirf ek number hai. Roz ka target poora karo, number khud aa jayega.','Thak gaye ho? Rest lo, quit mat karo.','Aaj ka 1% behtar, 240 din mein bahut bada fark.','Result ke din ya to bahana hoga ya selection. Tum kaunsa chunoge?','Jab man na kare, tab padhna hi asli taakat hai. Aaj wahi din hai.','Topper aur tum mein fark talent ka nahi, roz ke discipline ka hai.'];
 function dd2(d){var p=plan(d);if(!p.length)return false;var n=0;p.forEach(function(t){if(S.done[t.key])n++});return n*2>=p.length}

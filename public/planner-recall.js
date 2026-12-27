@@ -1,5 +1,5 @@
 var PlannerRecall=(function(){
- var root=document.getElementById('v'),days=new Map(),active,revisions,firstLoad;
+ var root=document.getElementById('v'),days=new Map(),active,revisions,overview,firstLoad;
  var morningMinutes=10;
 
  function topics(day,tasks,studiedOnly){
@@ -11,6 +11,12 @@ var PlannerRecall=(function(){
    if(task.id==='g')rows.push({id:prefix+'affairs',subject:'Current Affairs',title:'Daily news & banking updates',notes:['Apne notes ya quiz se 3 zaroori facts check karo.']});
    return rows;
   });
+ }
+
+ function itemKeys(day){
+  var today=topics(day,plan(day)).map(function(topic){return 'today:'+topic.id});
+  if(day===1)return today;
+  return today.concat(topics(day-1,plan(day-1),true).map(function(topic){return 'yesterday:'+topic.id}));
  }
 
  function card(slot,day,tasks){
@@ -33,7 +39,19 @@ var PlannerRecall=(function(){
   return html+'</ul><p class="sub recall-status" data-recall-status role="status"></p><button class="btn btn-secondary recall-retry" type="button" data-recall-retry hidden>Dobara load karo</button></section>';
  }
 
+ function drawTracker(){
+  if(!overview)return;
+  var start=new URLSearchParams(overview.query).get('start');
+  MonthTracker.draw(overview.status,function(day){
+   // A day that is already open has fresher ticks than the all-days read.
+   var state=days.get(queryFor(start,day));
+   if(state?.status==='ready')return function(key){return state.checked.has(key)};
+   return function(key){return overview.checked.has(day+':'+key)};
+  });
+ }
+
  function draw(state){
+  if(state===overview||state.status==='ready')drawTracker();
   if(state===revisions){PlannerRevisions.draw(state);return;}
   if(state!==active)return;
   root.querySelectorAll('[data-recall-list]').forEach(function(panel){
@@ -70,8 +88,10 @@ var PlannerRecall=(function(){
   draw(state);
  }
 
+ function queryFor(start,day){return new URLSearchParams({start:start,day:day}).toString()}
+
  function stateFor(start,day){
-  var query=new URLSearchParams({start:start,day:day}).toString();
+  var query=queryFor(start,day);
   var state=days.get(query);
   if(state)return state;
   state={url:'/api/planner-recall?'+query,headers:{'X-Study-Owner':owner},query:query,checked:new Set(),pending:new Map(),errors:new Set()};
@@ -87,12 +107,19 @@ var PlannerRecall=(function(){
   revisions=hasRevisions?stateFor(start,0):null;
   draw(active);
   if(revisions)draw(revisions);
+  mountTracker(start);
+ }
+
+ function mountTracker(start){
+  overview=stateFor(start,'all');
+  drawTracker();
  }
 
  function clear(){
   days.clear();
   active=null;
   revisions=null;
+  overview=null;
   firstLoad=null;
  }
 
@@ -116,7 +143,7 @@ var PlannerRecall=(function(){
  root.addEventListener('click',function(event){
   var retry=event.target.closest('[data-recall-retry]');
   if(!retry)return;
-  var state=retry.closest('.revision-log')?revisions:active;
+  var state=retry.closest('.revision-log')?revisions:retry.closest('.month-tracker')?overview:active;
   if(state?.status==='error')load(state);
  });
 
@@ -141,5 +168,5 @@ var PlannerRecall=(function(){
   }
  });
 
- return {card:card,mount:mount,morningMinutes:morningMinutes,setOwner:setOwner,importBrowser:importBrowser};
+ return {card:card,mount:mount,mountTracker:mountTracker,itemKeys:itemKeys,morningMinutes:morningMinutes,setOwner:setOwner,importBrowser:importBrowser};
 })();

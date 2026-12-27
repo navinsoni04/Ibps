@@ -25,6 +25,18 @@ const PlannerRevisions = (() => {
     return [...byTopic.values()];
   }
 
+  function dueKeys() {
+    const due = new Map();
+    for (const topic of completedTopics()) {
+      for (const interval of intervals) {
+        const day = topic.studied + interval;
+        if (!due.has(day)) due.set(day, []);
+        due.get(day).push(`${topic.id}:${interval}`);
+      }
+    }
+    return due;
+  }
+
   function card() {
     topics = completedTopics();
     return `<section class="card revision-log" aria-labelledby="revision-title">
@@ -103,5 +115,5 @@ const PlannerRevisions = (() => {
     if (focused) list.querySelector(`[data-recall-item="${focused}"]`)?.focus({ preventScroll: true });
   }
 
-  return { card, draw };
+  return { card, draw, dueKeys };
 })();
