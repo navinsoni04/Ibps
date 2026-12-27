@@ -543,7 +543,7 @@ function today(totals){
  h+=skillDayCard(d,pl);
  var du=due().length;if(du)h+='<div class="card day-alert"><b>'+du+' galat sawal aaj revise karne hain</b> <small class="sub">(Log tab &rarr; Error notebook)</small></div>';
  h+=fireCard(d);
- h+='<section class="card target-card daily-target"><div class="target-head"><div><h2 tabindex="-1" aria-describedby="target-date">Aaj ka target</h2><p class="sub target-date" id="target-date">Din '+d+' · '+date+'</p></div><span class="pill">'+dn+' / '+pl.length+' tasks</span></div>' + PlannerTaskMove.notice(d) + TaskPriority.button('day',pl.length);
+ h+='<section class="card target-card daily-target"><div class="target-head"><div><div class="target-title"><h2 tabindex="-1" aria-describedby="target-date">Aaj ka target</h2><span class="target-tip" lang="en">Hard subject early in the morning</span></div><p class="sub target-date" id="target-date">Din '+d+' · '+date+'</p></div><span class="pill">'+dn+' / '+pl.length+' tasks</span></div>' + PlannerTaskMove.notice(d) + TaskPriority.button('day',pl.length);
  if(pl.length)h+='<progress class="bar" aria-label="Aaj ke tasks complete" value="'+dn+'" max="'+pl.length+'"></progress>';
  else h+='<p class="sub">Is din koi built-in task nahi hai.</p>';
  pl.forEach(function(t){
