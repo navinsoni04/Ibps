@@ -30,5 +30,5 @@ function taskPrep() {
 
 // Har task ke bagal mein dikhne wali pink line
 function taskMind() {
-  return '<p class="task-mind" lang="hi-Latn">Mind ke thoughts ko <strong>positive</strong> me badlo</p>';
+  return '<p class="task-mind" lang="hi-Latn">Mind ke har thoughts ko <strong>positive</strong> me badlo</p>';
 }
