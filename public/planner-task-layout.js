@@ -26,7 +26,7 @@ function taskEntry(task, day) {
     <div class="task-row">
       <label class="task${checked ? ' done' : ''}">
         <input type="checkbox" id="task-${task.key}" ${checked ? 'checked' : ''} onchange="toggle(${task.origin},'${task.id}')">
-        <span class="t"><span class="pill${task.id === 'm' ? ' mock' : ''}">${task.s}</span>${origin}<b>${task.t}</b><small>${task.x}</small></span>
+        <span class="t"><span class="pill${task.id === 'm' ? ' mock' : ''}">${task.s}</span>${TaskPriority.badge(S.taskPriority[task.key])}${origin}<b>${task.t}</b><small>${task.x}</small></span>
       </label>
       <button type="button" class="task-move" data-move-task="${task.key}" aria-haspopup="dialog" aria-label="Move ${esc(task.t)}${task.origin === day ? '' : ` (Din ${task.origin} se)`}">Move</button>
     </div>${taskReminders(task.id)}
