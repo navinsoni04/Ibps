@@ -261,6 +261,28 @@ progress.bar::-moz-progress-bar { border-radius: 99px; background: var(--ac); }
 .task-move-dialog::backdrop { background: #121d16a6; }
 .task-move-name { color: var(--mu); }
 .task-move-actions { display: flex; gap: .5rem; margin-top: .35rem; }
+.task-arrange { display: block; margin-bottom: .65rem; }
+.task-priority { display: inline-block; padding: .1rem .5rem; border: 1px solid var(--bd); border-radius: 99px; font-size: .72rem; font-weight: 700; }
+.task .t .task-priority[data-priority="1"] { border-color: var(--mk); background: var(--mk); color: #fff; }
+.arrange-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.arrange-dialog.card { width: min(38rem, calc(100% - 1.5rem)); padding-bottom: 0; }
+.arrange-list { margin: .5rem 0 0; padding: 0; list-style: none; }
+.arrange-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .3rem .5rem; margin-bottom: .4rem; padding: .4rem .5rem .4rem 0; border: 1px solid var(--bd); border-inline-start: 4px solid var(--bd); border-radius: .65rem; background: var(--card); }
+.arrange-row[data-priority="1"] { border-inline-start-color: var(--mk); }
+.arrange-row[data-priority="2"] { border-inline-start-color: var(--ac); }
+.arrange-row.is-dragging { background: var(--rc); box-shadow: var(--shadow); }
+.arrange-handle { display: grid; place-items: center; align-self: stretch; min-width: 2.5rem; min-height: 2.75rem; color: var(--mu); font-size: 1.3rem; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.is-dragging .arrange-handle { cursor: grabbing; }
+.arrange-name { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: .88rem; font-weight: 700; line-height: 1.35; }
+.arrange-controls { display: flex; gap: .3rem; }
+.card .arrange-controls select { width: auto; min-height: 2.75rem; }
+.arrange-controls .task-move { min-width: 2.75rem; font-size: 1.05rem; }
+.arrange-controls .task-move:disabled { opacity: .4; }
+.arrange-dialog .task-move-actions { position: sticky; bottom: 0; margin-top: .2rem; padding: .1rem 0 .8rem; background: var(--card); }
+@media (max-width: 33rem) {
+  .arrange-row { grid-template-columns: auto minmax(0, 1fr); }
+  .arrange-handle { grid-row: span 2; }
+}
 .task input { width: 1.25rem; height: 1.25rem; margin: .08rem 0 0; flex: none; }
 .task .t { color: var(--tx); }
 .task.done .t b { color: var(--mu); text-decoration: line-through; }

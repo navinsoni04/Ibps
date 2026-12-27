@@ -283,6 +283,7 @@
 <script src="/recall-notes.js"></script>
 <script src="/planner-recall.js"></script>
 <script src="/task-reminders.js"></script>
+<script src="/task-priority.js"></script>
 <script src="/planner-task-layout.js"></script>
 <script src="/mock-links.js"></script>
 <script src="/photo-slides.js"></script>
@@ -295,7 +296,7 @@
 <script>
 if(/^#(?:confirmation_token|recovery_token)=/.test(location.hash)) location.replace('/motivation/'+location.hash);
 var TOT=240;
-function defaultProgress(){return {start:'',hours:8,weak:[],done:{},taskDays:{},taskOrder:{},mocks:[],errs:[],dbt:[],own:[]}}
+function defaultProgress(){return {start:'',hours:8,weak:[],done:{},taskDays:{},taskOrder:{},taskPriority:{},mocks:[],errs:[],dbt:[],own:[]}}
 var S=defaultProgress();
 var save=function(){};
 var NM={q:'Quant',r:'Reasoning',e:'English',g:'GA / Banking',c:'Calculation'};
@@ -542,7 +543,7 @@ function today(totals){
  h+=skillDayCard(d,pl);
  var du=due().length;if(du)h+='<div class="card day-alert"><b>'+du+' galat sawal aaj revise karne hain</b> <small class="sub">(Log tab &rarr; Error notebook)</small></div>';
  h+=fireCard(d);
- h+='<section class="card target-card daily-target"><div class="target-head"><div><h2 tabindex="-1" aria-describedby="target-date">Aaj ka target</h2><p class="sub target-date" id="target-date">Din '+d+' · '+date+'</p></div><span class="pill">'+dn+' / '+pl.length+' tasks</span></div>' + PlannerTaskMove.notice(d);
+ h+='<section class="card target-card daily-target"><div class="target-head"><div><h2 tabindex="-1" aria-describedby="target-date">Aaj ka target</h2><p class="sub target-date" id="target-date">Din '+d+' · '+date+'</p></div><span class="pill">'+dn+' / '+pl.length+' tasks</span></div>' + PlannerTaskMove.notice(d) + TaskPriority.button('day',pl.length);
  if(pl.length)h+='<progress class="bar" aria-label="Aaj ke tasks complete" value="'+dn+'" max="'+pl.length+'"></progress>';
  else h+='<p class="sub">Is din koi built-in task nahi hai.</p>';
  pl.forEach(function(t){
@@ -667,10 +668,10 @@ function ownCard(d){
  L.forEach(function(o){if(o.x[d])dn++;mn+=o.m});
  var h='<section class="card target-card own-card" aria-labelledby="own-title"><div class="target-head"><p class="eyebrow section-kicker">Default plan ke saath</p><h2 id="own-title">Mera apna plan</h2></div><p class="sub">Jo extra karna hai, khud likho: koi chapter, extra sawal, ya koi kaam. Ye tasks optional hain, agla din kholne ke liye zaroori nahi.</p>';
  if(L.length){
-  h+='<div class="own-meta"><span class="pill">'+dn+' / '+L.length+' tasks</span>'+(mn?'<span class="pill">'+mn+' min</span>':'')+'</div><progress class="bar" aria-label="Apne tasks complete" value="'+dn+'" max="'+L.length+'"></progress>';
+  h+='<div class="own-meta"><span class="pill">'+dn+' / '+L.length+' tasks</span>'+(mn?'<span class="pill">'+mn+' min</span>':'')+'</div>'+TaskPriority.button('own',L.length)+'<progress class="bar" aria-label="Apne tasks complete" value="'+dn+'" max="'+L.length+'"></progress>';
   L.forEach(function(o){
    var k='own-'+d+'-'+o.id;
-   h+='<div class="task-entry">'+taskPrep()+'<div class="own-row"><label class="task'+(o.x[d]?' done':'')+'"><input type="checkbox" id="'+k+'"'+(o.x[d]?' checked':'')+' onchange="ownTog(\''+o.id+'\','+d+')"><span class="t"><span class="pill">'+(o.d==0?'ROZ':'MERA')+'</span><b>'+esc(o.t)+'</b>'+(o.m?'<small>'+o.m+' min</small>':'')+'</span></label><button type="button" class="own-del" onclick="ownDel(\''+o.id+'\','+d+')" aria-label="Hatao: '+esc(o.t)+'">Hatao</button></div>'+taskReminders('personal')+'</div>';
+   h+='<div class="task-entry">'+taskPrep()+'<div class="own-row"><label class="task'+(o.x[d]?' done':'')+'"><input type="checkbox" id="'+k+'"'+(o.x[d]?' checked':'')+' onchange="ownTog(\''+o.id+'\','+d+')"><span class="t"><span class="pill">'+(o.d==0?'ROZ':'MERA')+'</span>'+TaskPriority.badge(o.p)+'<b>'+esc(o.t)+'</b>'+(o.m?'<small>'+o.m+' min</small>':'')+'</span></label><button type="button" class="own-del" onclick="ownDel(\''+o.id+'\','+d+')" aria-label="Hatao: '+esc(o.t)+'">Hatao</button></div>'+taskReminders('personal')+'</div>';
   });
  }else h+='<p class="sub own-empty">Is din ke liye abhi koi apna task nahi hai.</p>';
  if(nx)h+='<p class="sub own-next">Din '+(d+1)+' ke liye '+nx+' task pehle se plan kiye hain.</p>';
