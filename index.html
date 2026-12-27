@@ -287,6 +287,7 @@
 
 <script src="/skill-practice.js"></script>
 <script src="/recall-notes.js"></script>
+<script src="/planner-revisions.js"></script>
 <script src="/planner-recall.js"></script>
 <script src="/task-reminders.js"></script>
 <script src="/task-priority.js"></script>
@@ -544,6 +545,7 @@ function today(totals){
  pl.forEach(function(t){if(S.done[t.key])dn++});
  var P=PH[ph(d)],date=fmt(dt(d));
  h+='<section class="card day-card"><div class="day-head"><div><p class="eyebrow section-kicker">Daily study plan</p><h2 tabindex="-1">Din '+d+' <span>/ '+TOT+'</span></h2><p class="sub">'+date+'</p></div><div class="nav"><button type="button" aria-label="Pichhla din" onclick="VD=Math.max(1,VD-1);show()"'+(d==1?' disabled':'')+'>&larr;</button><button type="button" aria-label="Agla din" onclick="nx()"'+(d==TOT?' disabled':'')+'>&rarr;</button></div></div><div class="chips"><span class="pill">'+P.n+'</span><span class="pill">'+S.hours+' hrs target</span></div><p class="sub day-note">'+P.d+'</p></section>';
+ h+=PlannerRevisions.card();
  h+='<blockquote class="routine-motto" lang="hi"><p>जो अच्छा है, ढकेलो; जो अच्छा नहीं है, नहीं खो — ज़िद्दी।</p><p><strong>यही डिसिप्लिन है।</strong></p></blockquote>';
  h+=PlannerRecall.card('yesterday',d,d>1?plan(d-1):[]);
  h+=skillDayCard(d,pl);
@@ -575,7 +577,7 @@ function today(totals){
  if(totals.days<TOT)h+='<button class="btn btn-secondary" onclick="VD=cur();show()">Pehle adhoore din par jao</button>';
  v.innerHTML=h;
  RecallSlides.mount(document.getElementById('fire-card'));
- PlannerRecall.mount(S.start,d);
+ PlannerRecall.mount(S.start,d,Boolean(v.querySelector('[data-revision-list]')));
 }
 function planTab(){
  var h='<div class="card"><h2>Roz ka compulsory English block</h2><p>'+ENGLISH_DAILY+'</p><div class="sub">'+ENGLISH_ROUTINE+' Iske saath us din ka English topic bhi practice karo.</div><div class="routine-links" style="margin-left:0">'+ENGLISH_LINKS+'</div></div>';

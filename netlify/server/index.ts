@@ -90,10 +90,15 @@ async function plannerRecall(request: Request, context: Context, url: URL) {
   const dayParam = url.searchParams.get('day') ?? '';
   const day = Number(dayParam);
   const item = url.searchParams.get('item') ?? '';
+  // Day zero holds plan-wide revision checkpoints, apart from daily recall checks.
+  const revisions = dayParam === '0';
+  const validItem = revisions
+    ? /^revision:[cqregi]:[a-z0-9-]{1,120}:(2|4|7|15|30)$/.test(item)
+    : /^(yesterday|today):(?:[1-9]\d?|1\d{2}|2[0-3]\d|240)?(c|q|r|e|g|i|english|affairs)$/.test(item)
+      && (day !== 1 || !item.startsWith('yesterday:'));
   if (!isDate(planStart) ||
-      !/^\d{1,3}$/.test(dayParam) || day < 1 || day > 240 ||
-      (method !== 'GET' && (!/^(yesterday|today):(?:[1-9]\d?|1\d{2}|2[0-3]\d|240)?(c|q|r|e|g|i|english|affairs)$/.test(item) ||
-        (day === 1 && item.startsWith('yesterday:'))))) {
+      (!revisions && (!/^\d{1,3}$/.test(dayParam) || day < 1 || day > 240)) ||
+      (method !== 'GET' && !validItem)) {
     return json({ error: 'Invalid recall checklist.' }, 400);
   }
 
