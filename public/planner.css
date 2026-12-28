@@ -80,6 +80,51 @@ input[type="checkbox"] { accent-color: var(--ac); }
 .credit-link svg { width: .9rem; height: .9rem; }
 .site-footer { flex-wrap: wrap; margin-top: 1.5rem; padding-block: 1rem 1.4rem; border-top: 1px solid var(--bd); color: var(--mu); font-size: .82rem; }
 
+.target-motivation {
+  margin-bottom: 1.25rem;
+  padding: clamp(1rem, 3.5vw, 2.5rem);
+  border: 1px solid #55775c;
+  border-inline-start: .3rem solid var(--lime);
+  border-radius: 1.15rem;
+  background: radial-gradient(ellipse at top right, #36553c, transparent 75%), var(--hero);
+  box-shadow: var(--shadow);
+  color: var(--hero-ink);
+}
+.target-motivation h2 {
+  margin-bottom: .7rem;
+  color: var(--lime);
+  font-size: clamp(1.75rem, 4.5vw, 3.25rem);
+  text-wrap: balance;
+}
+.target-motivation-lines {
+  display: grid;
+  column-gap: clamp(1.25rem, 4vw, 3rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.target-motivation-lines li {
+  position: relative;
+  padding: .55rem 0 .55rem 1.45rem;
+  border-block-start: 1px solid #d5e7c140;
+  color: #e0e8d8;
+  line-height: 1.45;
+}
+.target-motivation-lines li::before {
+  position: absolute;
+  inset: .85rem auto auto .1rem;
+  width: .62rem;
+  height: .35rem;
+  border: solid var(--lime);
+  border-width: 0 0 2px 2px;
+  content: '';
+  transform: rotate(-45deg);
+}
+.target-motivation-lines strong { color: var(--hero-ink); }
+@media (min-width: 50rem) {
+  .target-motivation-lines { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
 @font-face {
   font-family: 'Study Desk Devanagari';
   src: url('/fonts/noto-sans-devanagari.woff2') format('woff2');
