@@ -12,6 +12,7 @@ const route = '/api/motivation';
 const recallRoute = '/api/planner-recall';
 const progressRoute = '/api/study-progress';
 const storiesRoute = '/api/success-stories';
+const pyqPlansRoute = '/api/pyq-plans';
 // Each photo slideshow keeps its own cookie and its own blob store.
 const slideshows = [
   { route: '/api/recall-slides', cookie: 'ibps_recall_slides', store: 'planner-recall-images' },
@@ -24,13 +25,14 @@ export const config: Config = {
   path: ['/api/motivation', '/api/motivation/*', '/api/planner-recall', '/api/study-progress',
     '/api/recall-slides', '/api/recall-slides/*', '/api/photo-slides', '/api/photo-slides/*',
     '/api/top-slides', '/api/top-slides/*',
-    '/api/success-stories', '/api/success-stories/*'],
+    '/api/success-stories', '/api/success-stories/*', '/api/pyq-plans', '/api/pyq-plans/*'],
 };
 const itemPath = /^\/api\/motivation\/([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})(\/media)?$/;
 const slideFile = /^\/(\d{13}-[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}\.(webp|jpg))$/;
 const storyPath = /^\/([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})(\/image)?$/;
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const maxSlideBytes = 400 * 1024;
+const maxPyqPlanBytes = 5 * 1024 * 1024;
 
 const maxFileBytes = 20 * 1024 * 1024;
 const maxLibraryBytes = 100 * 1024 * 1024;
@@ -301,6 +303,74 @@ async function photoSlides(request: Request, context: Context, url: URL, show: S
   return new Response(null, { status: 204, headers: privateHeaders });
 }
 
+async function pyqPlans(request: Request, context: Context, url: URL) {
+  const { method } = request;
+  const fetchSite = request.headers.get('Sec-Fetch-Site');
+  if ((fetchSite && !['same-origin', 'none'].includes(fetchSite)) ||
+      (method !== 'GET' && fetchSite !== 'same-origin' && request.headers.get('Origin') !== url.origin)) {
+    return json({ error: 'Request must come from this site.' }, 403);
+  }
+
+  const listing = url.pathname === pyqPlansRoute;
+  const match = /^\/(\d{13}-[a-f0-9-]{36})\/([^/]+)$/.exec(url.pathname.slice(pyqPlansRoute.length));
+  if (!listing && (!match || !uuid.test(match[1].slice(14)))) return json({ error: 'File not found.' }, 404);
+  if (listing ? method !== 'GET' : !['GET', 'PUT', 'DELETE'].includes(method)) {
+    return json({ error: 'Method not allowed.' }, 405);
+  }
+
+  const cookie = 'ibps_pyq_plans';
+  const browserId = context.cookies.get(cookie);
+  if (!browserId || !uuid.test(browserId)) {
+    if (!listing) return json({ error: 'Reload the page to access your uploads.' }, 409);
+    context.cookies.set({ name: cookie, value: randomUUID(), path: pyqPlansRoute,
+      sameSite: 'Strict', httpOnly: true, secure: url.protocol === 'https:', maxAge: 60 * 60 * 24 * 365 });
+    return json([]);
+  }
+
+  const store = getStore({ name: 'planner-pyq-html', consistency: 'strong' });
+  const prefix = `${browserId}/`;
+  if (!match) {
+    const { blobs } = await store.list({ prefix });
+    return json(blobs.map(({ key }) => key.slice(prefix.length)).sort().reverse().map((key) => {
+      const [id, encodedName] = key.split('/');
+      return { id, name: Buffer.from(encodedName, 'base64url').toString('utf8') };
+    }));
+  }
+
+  const [, id, encodedName] = match;
+  let name: string;
+  try { name = decodeURIComponent(encodedName); } catch { return json({ error: 'Invalid file name.' }, 400); }
+  if (name.length > 120 || /[\\/\u0000-\u001f\u007f]/u.test(name) || !/\.html?$/i.test(name)) {
+    return json({ error: 'Choose an .html or .htm file with a name up to 120 characters.' }, 400);
+  }
+
+  const key = `${prefix}${id}/${Buffer.from(name, 'utf8').toString('base64url')}`;
+  if (method === 'PUT') {
+    const bytes = await readBody(request, maxPyqPlanBytes);
+    if (!bytes.length) return json({ error: 'This HTML file is empty.' }, 400);
+    await store.set(key, new Uint8Array(bytes), { onlyIfNew: true });
+    return new Response(null, { status: 204, headers: privateHeaders });
+  }
+  if (method === 'DELETE') {
+    await store.delete(key);
+    return new Response(null, { status: 204, headers: privateHeaders });
+  }
+
+  const stream = await store.get(key, { type: 'stream' });
+  if (!stream) return json({ error: 'File not found.' }, 404);
+  if (url.searchParams.get('preview') === '1') {
+    return new Response(stream, { headers: {
+      ...privateHeaders, 'Content-Type': 'text/html', 'Referrer-Policy': 'no-referrer',
+      'Content-Security-Policy': "sandbox; default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'",
+    } });
+  }
+  const downloadName = encodeURIComponent(name).replace(/['()*]/g, (char) => `%${char.charCodeAt(0).toString(16)}`);
+  return new Response(stream, { headers: {
+    ...privateHeaders, 'Content-Type': 'application/octet-stream',
+    'Content-Disposition': `attachment; filename*=UTF-8''${downloadName}`,
+  } });
+}
+
 async function successStoryRequest(request: Request, context: Context, url: URL) {
   const { method } = request;
   const list = url.pathname === storiesRoute;
@@ -496,6 +566,15 @@ async function serveMedia(request: Request, item: typeof motivationItems.$inferS
 
 export default async function handler(request: Request, context: Context) {
   const url = new URL(request.url);
+  if (url.pathname === pyqPlansRoute || url.pathname.startsWith(`${pyqPlansRoute}/`)) {
+    try {
+      return await pyqPlans(request, context, url);
+    } catch (error) {
+      if (error instanceof RequestError) return json({ error: error.message }, error.status);
+      console.error('PYQ planner files request failed.');
+      return json({ error: 'Planner files are unavailable. Please try again.' }, 503);
+    }
+  }
   if (url.pathname === storiesRoute || url.pathname.startsWith(`${storiesRoute}/`)) {
     try {
       return await successStoryRequest(request, context, url);

@@ -827,6 +827,33 @@ details summary { padding: .4rem 0; font-weight: 700; cursor: pointer; }
 .bottom-slides-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .5rem; margin-top: .5rem; }
 .bottom-slides-foot p { flex: 1 1 12rem; }
 
+.pyq-plans {
+  margin-bottom: 1.5rem;
+  padding: clamp(1rem, 3vw, 1.65rem);
+  border: 1px solid var(--bd);
+  border-block-start: 3px solid var(--ac);
+  border-radius: 1rem;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+.pyq-plans-head, .pyq-preview-head, .pyq-files li, .pyq-file-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .75rem; }
+.pyq-plans-head, .pyq-preview-head, .pyq-files li { justify-content: space-between; }
+.pyq-plans-head > div { flex: 1 1 22rem; }
+.pyq-plans h2 { margin-bottom: .4rem; text-wrap: balance; }
+.pyq-plans p { color: var(--mu); font-size: .88rem; }
+.pyq-plans .pyq-upload { width: auto; margin: 0; }
+.pyq-upload:disabled, .pyq-action:disabled { opacity: .55; }
+.pyq-status { min-height: 1.4em; margin-top: .8rem; }
+.pyq-files { margin: .55rem 0 0; padding: 0; list-style: none; }
+.pyq-files li { padding-block: .55rem; border-top: 1px solid var(--bd); }
+.pyq-file-name { flex: 1 1 15rem; min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+.pyq-action { display: inline-flex; align-items: center; min-height: 2.75rem; padding: .4rem .7rem; border: 1px solid var(--bd); border-radius: .55rem; background: var(--card); color: var(--ac); font: inherit; font-size: .85rem; font-weight: 700; text-decoration: none; }
+.pyq-action[hidden] { display: none; }
+.pyq-action:hover:not(:disabled) { border-color: var(--ac); background: var(--rc); }
+.pyq-preview { margin-top: .7rem; padding: .7rem; border: 1px solid var(--bd); border-radius: .75rem; background: var(--rc); }
+.pyq-preview-head { margin-bottom: .55rem; }
+.pyq-preview iframe { display: block; width: 100%; height: clamp(18rem, 56vh, 35rem); border: 0; border-radius: .45rem; background: #fff; }
+
 /* Photo slides at the very top of the page */
 .top-slides { margin: 0 0 1.25rem; }
 .top-slides-stage { touch-action: pan-y pinch-zoom; }
