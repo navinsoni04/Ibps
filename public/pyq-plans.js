@@ -6,12 +6,8 @@
   const status = document.getElementById('pyq-plan-status');
   const retry = document.getElementById('pyq-plan-retry');
   const list = document.getElementById('pyq-plan-list');
-  const preview = document.getElementById('pyq-plan-preview');
-  const close = document.getElementById('pyq-plan-close');
-  const frame = preview.querySelector('iframe');
   let busy = false;
   let ready = false;
-  let previewButton;
 
   function setBusy(value) {
     busy = value;
@@ -32,41 +28,22 @@
     return `${endpoint}/${id}/${encodeURIComponent(name)}`;
   }
 
-  function closePreview() {
-    preview.hidden = true;
-    frame.removeAttribute('src');
-    previewButton = undefined;
-  }
-
   function fileRow({ id, name }) {
     const url = fileUrl(id, name);
     const row = document.createElement('li');
+    const open = document.createElement('a');
+    open.className = 'pyq-file-open';
+    open.href = url;
+    open.target = '_blank';
+    open.rel = 'noopener';
+    open.title = 'Opens in a new tab';
     const title = document.createElement('span');
     title.className = 'pyq-file-name';
     title.textContent = name;
-    const actions = document.createElement('div');
-    actions.className = 'pyq-file-actions';
-
-    const open = document.createElement('button');
-    open.type = 'button';
-    open.className = 'pyq-action';
-    open.textContent = 'Preview';
-    open.setAttribute('aria-label', `Preview ${name}`);
-    open.setAttribute('aria-controls', preview.id);
-    open.addEventListener('click', () => {
-      previewButton = open;
-      frame.title = `Preview of ${name}`;
-      frame.src = `${url}?preview=1`;
-      preview.hidden = false;
-      close.focus();
-    });
-
-    const download = document.createElement('a');
-    download.className = 'pyq-action';
-    download.href = url;
-    download.download = name;
-    download.textContent = 'Download';
-    download.setAttribute('aria-label', `Download ${name}`);
+    const label = document.createElement('span');
+    label.className = 'pyq-action';
+    label.textContent = 'Open';
+    open.append(title, ' ', label);
 
     const remove = document.createElement('button');
     remove.type = 'button';
@@ -80,7 +57,6 @@
       status.textContent = `Removing ${name}…`;
       try {
         await request(url, { method: 'DELETE' });
-        if (previewButton === open) closePreview();
         row.remove();
         list.hidden = !list.children.length;
         status.textContent = list.hidden ? 'File removed. No HTML files saved.' : 'File removed.';
@@ -92,8 +68,7 @@
       }
     });
 
-    actions.append(open, download, remove);
-    row.append(title, actions);
+    row.append(open, remove);
     return row;
   }
 
@@ -104,7 +79,6 @@
     try {
       const response = await request(endpoint);
       const files = await response.json();
-      closePreview();
       list.replaceChildren(...files.map(fileRow));
       list.hidden = !files.length;
       ready = true;
@@ -119,11 +93,6 @@
 
   upload.addEventListener('click', () => input.click());
   retry.addEventListener('click', () => loadFiles());
-  close.addEventListener('click', () => {
-    const open = previewButton;
-    closePreview();
-    open?.focus();
-  });
 
   input.addEventListener('change', async () => {
     const files = Array.from(input.files);
