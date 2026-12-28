@@ -24,7 +24,13 @@
   </div>
  </header>
 
- <section class="target-motivation" lang="hi-Latn" aria-labelledby="target-motivation-title">
+ <nav class="section-jumps" id="section-jumps" aria-label="Quick jumps" lang="en">
+  <a href="#tasks" data-planner-jump>Tasks</a>
+  <a href="#motivation">Motivation</a>
+  <a href="#recall-today" data-planner-jump>Recall</a>
+ </nav>
+
+ <section class="target-motivation" id="motivation" tabindex="-1" lang="hi-Latn" aria-labelledby="target-motivation-title">
   <h2 id="target-motivation-title">Aaj ka target, aaj hi.</h2>
   <ul class="target-motivation-lines" role="list">
    <li><strong>Bas 5 minute se shuru karo.</strong> Timer lagao aur pehla sawaal kholo.</li>
@@ -586,7 +592,7 @@ function today(totals){
  h+=skillDayCard(d,pl);
  var du=due().length;if(du)h+='<div class="card day-alert"><b>'+du+' galat sawal aaj revise karne hain</b> <small class="sub">(Log tab &rarr; Error notebook)</small></div>';
  h+=fireCard(d);
- h+='<section class="card target-card daily-target"><div class="target-head"><div><div class="target-title"><h2 tabindex="-1" aria-describedby="target-date">Aaj ka target</h2><span class="target-tip" lang="en">Hard subject early in the morning</span></div><p class="sub target-date" id="target-date">Din '+d+' · '+date+'</p></div><span class="pill">'+dn+' / '+pl.length+' tasks</span></div>' + PlannerTaskMove.notice(d) + TaskPriority.button('day',pl.length);
+ h+='<section class="card target-card daily-target" id="tasks" tabindex="-1" aria-labelledby="tasks-title"><div class="target-head"><div><div class="target-title"><h2 id="tasks-title" tabindex="-1" aria-describedby="target-date">Aaj ka target</h2><span class="target-tip" lang="en">Hard subject early in the morning</span></div><p class="sub target-date" id="target-date">Din '+d+' · '+date+'</p></div><span class="pill">'+dn+' / '+pl.length+' tasks</span></div>' + PlannerTaskMove.notice(d) + TaskPriority.button('day',pl.length);
  if(pl.length)h+='<progress class="bar" aria-label="Aaj ke tasks complete" value="'+dn+'" max="'+pl.length+'"></progress>';
  else h+='<p class="sub">Is din koi built-in task nahi hai.</p>';
  pl.forEach(function(t){
@@ -786,7 +792,7 @@ function logTab(){
  h+='</div>';v.innerHTML=h;
 }
 function setup(){
- var h='<section class="card setup-card"><p class="eyebrow section-kicker">Plan setup</p><h2>Apna study plan banao</h2><p class="sub setup-intro">Apni start date, study hours aur weak subjects chuno. Plan mein IBPS prep ke saath roz Canva aur Social Media ka drill bhi milega.</p><form><div class="setup-fields"><div><label for="sd">Prep shuru karne ki date</label><input type="date" id="sd" required max="9999-12-31" aria-describedby="sd-note" value="'+esc(S.start||iso(new Date()))+'"><p class="sub" id="sd-note" role="status">Date chunte hi aaj ke tasks khul jaayenge.</p></div>';
+ var h='<section class="card setup-card"><p class="eyebrow section-kicker">Plan setup</p><h2 id="planner-setup" tabindex="-1">Apna study plan banao</h2><p class="sub setup-intro">Apni start date, study hours aur weak subjects chuno. Plan mein IBPS prep ke saath roz Canva aur Social Media ka drill bhi milega.</p><form><div class="setup-fields"><div><label for="sd">Prep shuru karne ki date</label><input type="date" id="sd" required max="9999-12-31" aria-describedby="sd-note" value="'+esc(S.start||iso(new Date()))+'"><p class="sub" id="sd-note" role="status">Date chunte hi aaj ke tasks khul jaayenge.</p></div>';
  h+='<div><label for="hr">Roz kitne ghante padh sakte ho</label><select id="hr">';
  [6,7,8,9,10].forEach(function(x){h+='<option value="'+x+'"'+(S.hours==x?' selected':'')+'>'+x+' ghante'+(x==8?' (recommended)':'')+'</option>'});
  h+='</select></div></div><fieldset><legend>Weak subjects <span>(inko extra time milega)</span></legend><div class="chips">';
@@ -832,6 +838,30 @@ for(var i=0;i<7;i++)(function(i){document.getElementById('t'+i).onclick=function
  if(i===0&&S.start)VD=calendarOrProgressDay();
  tab=i;show();
 }})(i);
+var sectionJumps=document.getElementById('section-jumps');
+var pendingJump=Array.from(sectionJumps.querySelectorAll('[data-planner-jump]')).find(function(link){
+ return link.hash===location.hash;
+});
+sectionJumps.addEventListener('click',function(event){
+ var link=event.target.closest('a');
+ if(!link||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+ pendingJump=null;
+ if(!link.hasAttribute('data-planner-jump'))return;
+ if(v.inert){
+  event.preventDefault();
+  pendingJump=link;
+  document.getElementById('study-sync').scrollIntoView();
+  return;
+ }
+ if(!S.start){
+  event.preventDefault();
+  var heading=document.getElementById('planner-setup');
+  heading.focus({preventScroll:true});
+  heading.scrollIntoView();
+  return;
+ }
+ if(tab!==0){tab=0;show()}
+});
 function applyProgress(data,ownerId){
  S=Object.assign(defaultProgress(),data);
  PlannerRecall.setOwner(ownerId);
@@ -839,6 +869,7 @@ function applyProgress(data,ownerId){
  tab=S.start?0:3;
  show();
  MockLinks.mount(function(){return S.links},function(links){S.links=links;save()});
+ if(pendingJump)requestAnimationFrame(function(){pendingJump?.click()});
 }
 import('/study-sync.js').then(function(sync){
  save=sync.connectStudySync({area:'planner',key:'ibpsplan',panel:document.getElementById('study-sync'),region:v,
