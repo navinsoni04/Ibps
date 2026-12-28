@@ -1,3 +1,4 @@
+import { isUtf8 } from 'node:buffer';
 import { randomUUID } from 'node:crypto';
 import { getStore } from '@netlify/blobs';
 import { getDatabase } from '@netlify/database';
@@ -303,6 +304,28 @@ async function photoSlides(request: Request, context: Context, url: URL, show: S
   return new Response(null, { status: 204, headers: privateHeaders });
 }
 
+// Browser storage throws inside a sandbox, which would stop pages that use it. Keep values in memory instead.
+const storageFallback = Buffer.from(`<script>(function(){
+function Memory(){}
+var p=Memory.prototype,has=function(o,k){return Object.prototype.hasOwnProperty.call(o,k)};
+p.getItem=function(k){return has(this,k)?String(this[k]):null};
+p.setItem=function(k,v){this[k]=String(v)};
+p.removeItem=function(k){delete this[k]};
+p.clear=function(){Object.keys(this).forEach(this.removeItem,this)};
+p.key=function(i){var k=Object.keys(this)[i];return k===undefined?null:k};
+Object.defineProperty(p,'length',{get:function(){return Object.keys(this).length}});
+['localStorage','sessionStorage'].forEach(function(n){try{window[n]}catch(e){Object.defineProperty(window,n,{value:new Memory()})}});
+document.currentScript.remove();
+})()</script>`);
+
+function withStorageFallback(html: Buffer) {
+  const start = html.toString('latin1', 0, 4096);
+  if (/^(?:\xff\xfe|\xfe\xff)/.test(start)) return html; // UTF-16
+  // A script before the doctype would switch the page to quirks mode.
+  const at = /^(?:\xef\xbb\xbf)?\s*(?:<!--[\s\S]*?-->\s*)*(?:<!doctype[^>]*>)?/i.exec(start)?.[0].length ?? 0;
+  return Buffer.concat([html.subarray(0, at), storageFallback, html.subarray(at)]);
+}
+
 async function pyqPlans(request: Request, context: Context, url: URL) {
   const { method } = request;
   const fetchSite = request.headers.get('Sec-Fetch-Site');
@@ -356,18 +379,13 @@ async function pyqPlans(request: Request, context: Context, url: URL) {
     return new Response(null, { status: 204, headers: privateHeaders });
   }
 
-  const stream = await store.get(key, { type: 'stream' });
-  if (!stream) return json({ error: 'File not found.' }, 404);
-  if (url.searchParams.get('preview') === '1') {
-    return new Response(stream, { headers: {
-      ...privateHeaders, 'Content-Type': 'text/html', 'Referrer-Policy': 'no-referrer',
-      'Content-Security-Policy': "sandbox; default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'",
-    } });
-  }
-  const downloadName = encodeURIComponent(name).replace(/['()*]/g, (char) => `%${char.charCodeAt(0).toString(16)}`);
-  return new Response(stream, { headers: {
-    ...privateHeaders, 'Content-Type': 'application/octet-stream',
-    'Content-Disposition': `attachment; filename*=UTF-8''${downloadName}`,
+  const saved = await store.get(key, { type: 'arrayBuffer' });
+  if (!saved) return json({ error: 'File not found.' }, 404);
+  const html = Buffer.from(saved);
+  // Uploaded pages may run scripts, but the sandbox keeps them out of this site's cookies, storage and APIs.
+  return new Response(new Uint8Array(withStorageFallback(html)), { headers: {
+    ...privateHeaders, 'Content-Type': isUtf8(html) ? 'text/html; charset=utf-8' : 'text/html', 'Referrer-Policy': 'no-referrer',
+    'Content-Security-Policy': 'sandbox allow-scripts allow-forms allow-modals allow-downloads allow-popups allow-popups-to-escape-sandbox',
   } });
 }
 
