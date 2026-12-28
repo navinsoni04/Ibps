@@ -39,7 +39,7 @@ const PlannerRevisions = (() => {
 
   function card() {
     topics = completedTopics();
-    return `<section class="card revision-log" aria-labelledby="revision-title">
+    return `<section class="card revision-log" id="revision-log" aria-labelledby="revision-title">
       <div class="revision-head">
         <h2 id="revision-title">Revisions log</h2>
         <span class="pill revision-count" data-revision-count role="status" hidden></span>
