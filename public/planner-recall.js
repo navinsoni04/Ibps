@@ -25,7 +25,7 @@ var PlannerRecall=(function(){
   var sourceDay=isMorning?day-1:day;
   var rows=sourceDay?topics(sourceDay,tasks,isMorning):[];
   var label=isMorning?'Subah ka recall':'Raat ka recall';
-  var heading='<div class="recall-head"><div><p class="eyebrow section-kicker">'+label+'</p><h2 id="recall-'+slot+'">'+title+'</h2></div>';
+  var heading='<div class="recall-head"><div><p class="eyebrow section-kicker">'+label+'</p><h2 id="recall-'+slot+'"'+(isMorning?'':' tabindex="-1"')+'>'+title+'</h2></div>';
   if(rows.length)heading+='<span class="pill recall-count" data-recall-count aria-live="polite"></span>';
   heading+='</div>';
   var html='<section class="card recall-card" aria-labelledby="recall-'+slot+'"'+(rows.length?' data-recall-list="'+slot+'"':'')+'>'+heading;
