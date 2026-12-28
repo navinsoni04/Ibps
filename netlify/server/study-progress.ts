@@ -20,7 +20,8 @@ const onlyKeys = (value: Record<string, unknown>, fields: string[]) => Object.ke
 const dayNumber = (value: unknown) => typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 240;
 const planDay = (key: string) => /^[1-9]\d{0,2}$/.test(key) && Number(key) <= 240;
 const priority = (value: unknown) => value === undefined || value === 1 || value === 3;
-const taskKey = (key: string) => /^(?:[1-9]\d?|1\d{2}|2[0-3]\d|240)(?:[mcqregiw]|mm|rv|am|pm)$/.test(key);
+const taskKey = (key: string) => /^(?:[1-9]\d?|1\d{2}|2[0-3]\d|240)(?:[mcqregiw]|mm|rv|am|pm|wfm|wr|wa[qreg]|ws[qreg][a-d])$/.test(key);
+const maxPlannerTasks = 240 * 12 + Math.ceil(240 / 7) * 22;
 
 function isTaskLayout(days: unknown, order: unknown) {
   if (days !== undefined && !mapOf(days, taskKey, (day) => dayNumber(day) && day !== 0)) return false;
@@ -28,7 +29,7 @@ function isTaskLayout(days: unknown, order: unknown) {
   if (!isRecord(order)) return false;
   const moves = isRecord(days) ? days : {};
   return Object.entries(order).every(([day, keys]) => planDay(day) && Array.isArray(keys)
-    && keys.length <= 2880 && new Set(keys).size === keys.length
+    && keys.length <= maxPlannerTasks && new Set(keys).size === keys.length
     && keys.every((key) => typeof key === 'string' && taskKey(key)
       && (moves[key] ?? parseInt(key, 10)) === Number(day)));
 }
