@@ -341,6 +341,14 @@ progress.bar::-moz-progress-bar { border-radius: 99px; background: var(--ac); }
 .target-card .bar { margin-bottom: .55rem; }
 .task-entry { border-top: 1px solid var(--bd); }
 .target-card .bar + .task-entry { border-top: 0; }
+.extra-routine .target-head > .pill { flex: none; }
+.extra-routine-reminder {
+  margin: .55rem 0 .85rem;
+  padding: .55rem .75rem;
+  border-inline-start: .2rem solid var(--ac);
+  border-radius: .35rem;
+  background: var(--rc);
+}
 .task-prep { display: flex; align-items: center; gap: .7rem; width: fit-content; max-width: 100%; margin: .85rem 0 .15rem; padding: .4rem .95rem .4rem .4rem; border-radius: .75rem; background: var(--action); color: var(--action-ink); font: italic 700 1.05rem/1.25 var(--display); }
 .task-prep-time { flex: none; padding: .3rem .6rem; border-radius: .5rem; background: var(--action-ink); color: var(--action); font-size: 1.2rem; line-height: 1.1; }
 .task-prep-breathe { white-space: nowrap; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
