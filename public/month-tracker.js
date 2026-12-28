@@ -97,7 +97,7 @@ const MonthTracker = (() => {
   function card(day) {
     const months = day ? [monthKey(day)]
       : [...new Set(Array.from({ length: TOT }, (_, index) => monthKey(index + 1)))];
-    return `<section class="card month-tracker" aria-labelledby="month-tracker-title">
+    return `<section class="card month-tracker" id="month-tracker" aria-labelledby="month-tracker-title">
       <div class="month-tracker-head"><h2 id="month-tracker-title">${day ? 'Is mahine ka tracker' : 'Har mahine ka tracker'}</h2>
         ${day ? '<button type="button" class="task-move" onclick="tab=2;show()">Saare mahine</button>' : ''}</div>
       <p class="sub">Jitna % kaam, utni blue line. Isme din ke saare tasks, kal ka recall, aaj ka recall aur us din ke due revisions gine jaate hain. Mahine ka % ab tak ke dinon ka hai.</p>
