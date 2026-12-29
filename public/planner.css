@@ -139,6 +139,50 @@ input[type="checkbox"] { accent-color: var(--ac); }
 :root:has(.section-jumps) { --planner-top-clearance: calc(4rem + env(safe-area-inset-top, 0px)); }
 :root:has(.nightly-recall:not(:empty)) { --nightly-recall-clearance: 3.5rem; }
 
+/* Editable board at the top of the page: a red-bound ledger with ruled paper */
+.day-board {
+  --board-red: #a3272a;
+  --board-ink: #1c2340;
+  color-scheme: light;
+  overflow: hidden;
+  margin-bottom: 1.25rem;
+  border: 1px solid #6f1619;
+  border-radius: 1.15rem;
+  background: var(--board-red);
+  box-shadow: var(--shadow);
+}
+.day-board-head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .55rem .75rem .55rem clamp(1rem, 3.5vw, 2rem); }
+.day-board h2 { margin: 0; color: #ffe9b8; }
+.day-board-sizes { display: flex; gap: .4rem; }
+.day-board-sizes button { min-width: 2.75rem; min-height: 2.75rem; padding: .3rem .6rem; border: 1px solid #ffe9b8a6; border-radius: .6rem; background: transparent; color: #ffe9b8; font-weight: 700; }
+.day-board-sizes button:hover:not(:disabled) { background: #ffffff1f; }
+.day-board-sizes button:disabled { opacity: .45; }
+.day-board-sizes button:focus-visible { outline-color: #ffe9b8; outline-offset: 2px; }
+.day-board textarea {
+  --board-margin: clamp(1.1rem, 5vw, 3.5rem);
+  display: block;
+  field-sizing: content;
+  width: 100%;
+  min-height: 4lh;
+  margin: 0;
+  padding: 0 1rem 0 calc(var(--board-margin) + .75rem);
+  overflow: hidden;
+  resize: none;
+  border: 0;
+  border-radius: 0;
+  /* One rule per text line, plus the red margin line */
+  background:
+    linear-gradient(to right, transparent var(--board-margin), #d0565a var(--board-margin) calc(var(--board-margin) + 2px), transparent calc(var(--board-margin) + 2px)),
+    linear-gradient(to bottom, transparent calc(100% - 1px), #a9bcd6 calc(100% - 1px)) 0 0 / 100% 1lh,
+    #fffbea;
+  color: var(--board-ink);
+  font: 700 calc(clamp(1.6rem, 5.2vw, 3rem) * var(--board-scale, 1))/1.5 'Study Desk Devanagari', 'Trebuchet MS', 'Segoe UI', 'Noto Sans Devanagari', sans-serif;
+  overflow-wrap: anywhere;
+}
+.day-board textarea::placeholder { color: #5d6480; opacity: 1; }
+.day-board textarea:focus-visible { outline: 3px solid #1f5fae; outline-offset: -3px; }
+.day-board-hint { padding: .5rem 1rem .55rem clamp(1rem, 3.5vw, 2rem); color: #ffeccb; font-size: .88rem; }
+
 .target-motivation {
   margin-bottom: 1.25rem;
   padding: clamp(1rem, 3.5vw, 2.5rem);

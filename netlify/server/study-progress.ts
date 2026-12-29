@@ -72,10 +72,11 @@ export function isProgress(area: string, value: unknown): value is Record<string
     return onlyKeys(value, ['done']) && mapOf(value.done, (key) => /^[a-z0-9][a-z0-9-]{0,79}$/.test(key), tick);
   }
   if (area === 'planner') {
-    return onlyKeys(value, ['start', 'hours', 'why', 'weak', 'done', 'dbt', 'errs', 'mocks', 'own', 'links', 'taskDays', 'taskOrder', 'taskPriority'])
+    return onlyKeys(value, ['start', 'hours', 'why', 'weak', 'done', 'dbt', 'errs', 'mocks', 'own', 'links', 'board', 'taskDays', 'taskOrder', 'taskPriority'])
       && isTaskLayout(value.taskDays, value.taskOrder)
       && (value.taskPriority === undefined || mapOf(value.taskPriority, taskKey, priority))
       && (value.links === undefined || (Array.isArray(value.links) && value.links.length <= 10 && value.links.every(isMockLink)))
+      && (value.board === undefined || (typeof value.board === 'string' && value.board.length <= 2000))
       && (value.own === undefined || (Array.isArray(value.own) && value.own.length <= 200 && value.own.every(isOwnTask)))
       && (value.start === '' || isDate(value.start)) && [6, 7, 8, 9, 10].some((hours) => hours === value.hours)
       && (value.why === undefined || text(value.why)) && arrayOf(value.weak, (item) => typeof item === 'string' && /^[qregc]$/.test(item))
