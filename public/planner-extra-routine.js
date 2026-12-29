@@ -33,7 +33,7 @@ function extraRoutineCard(day) {
       </div>
       <span class="pill">${done} / ${tasks.length} tasks</span>
     </div>
-    <p class="extra-routine-reminder"><strong>Daily reminder</strong> · <span lang="hi-Latn">Medhak kuwa k</span></p>
+    <p class="extra-routine-reminder"><strong>Daily reminder</strong> ·</p>
     <progress class="bar" aria-label="Extra daily routine tasks complete" value="${done}" max="${tasks.length}"></progress>
     ${rows}
   </section>`;
