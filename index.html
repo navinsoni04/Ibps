@@ -44,6 +44,21 @@
   </nav>
  </div>
 
+ <section class="day-board" id="day-board" lang="hi-Latn" aria-labelledby="day-board-title">
+  <div class="day-board-head">
+   <h2 id="day-board-title">Aaj ka hisaab</h2>
+   <div class="day-board-sizes" role="group" aria-label="Likhai ka size">
+    <button type="button" data-board-size="-1" aria-label="Likhai chhoti karo">A−</button>
+    <button type="button" data-board-size="1" aria-label="Likhai badi karo">A+</button>
+   </div>
+  </div>
+  <textarea rows="4" maxlength="2000" spellcheck="false" autocomplete="off" readonly aria-labelledby="day-board-title" aria-describedby="day-board-hint" placeholder="Aaj kya karna hai, yahan likho…">6-1 1 library
+11-1 khana nhana with timer alarm
+1-9:30 Library
+500 वसूलना है</textarea>
+  <p class="day-board-hint" id="day-board-hint" data-board-hint>Progress load hote hi yahan likh sakte ho.</p>
+ </section>
+
  <section class="target-motivation" id="motivation" tabindex="-1" lang="hi-Latn" aria-labelledby="target-motivation-title">
   <h2 id="target-motivation-title">Aaj ka target, aaj hi.</h2>
   <ul class="target-motivation-lines" role="list">
@@ -344,6 +359,7 @@
 <script src="/planner-mocks.js"></script>
 <script src="/planner-extra-routine.js"></script>
 <script src="/mock-links.js"></script>
+<script src="/day-board.js"></script>
 <script src="/photo-slides.js"></script>
 <script src="/recall-slides.js"></script>
 <script src="/recall-stories.js"></script>
@@ -880,6 +896,7 @@ function applyProgress(data,ownerId){
  tab=S.start?0:3;
  show();
  MockLinks.mount(function(){return S.links},function(links){S.links=links;save()});
+ DayBoard.mount(S.board,function(text){S.board=text},function(){save()});
  if(pendingJump)requestAnimationFrame(function(){pendingJump?.click()});
 }
 import('/study-sync.js').then(function(sync){
