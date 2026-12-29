@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="/planner.css">
 <link rel="stylesheet" href="/skill-practice.css">
 <link rel="stylesheet" href="/study-sync.css">
+<script src="/nightly-recall.js" defer></script>
 </head>
 <body>
 <div class="shell">
@@ -24,21 +25,24 @@
   </div>
  </header>
 
- <nav class="section-jumps" id="section-jumps" aria-label="Quick jumps" lang="en">
-  <div class="section-jumps-track">
-   <a href="#motivation">Motivation</a>
-   <a href="#revision-log" data-planner-jump>Revision log</a>
-   <a href="#tasks" data-planner-jump>Tasks</a>
-   <a href="#fire-card" data-planner-jump>Quotes</a>
-   <a href="#recall-today" data-planner-jump>Recall</a>
-   <a href="#month-tracker" data-planner-jump>Month tracker</a>
-   <a href="#mock-master">Mock test</a>
-   <a href="#topper-tips">Topper tips</a>
-   <a href="#study-tools">Study tools</a>
-   <a href="#bottom-slides">Photos</a>
-   <a href="#pyq-plans">PYQ plans</a>
-  </div>
- </nav>
+ <div class="planner-topbar">
+  <p id="nightly-recall" class="nightly-recall" role="status" lang="en"></p>
+  <nav class="section-jumps" id="section-jumps" aria-label="Quick jumps" lang="en">
+   <div class="section-jumps-track">
+    <a href="#motivation">Motivation</a>
+    <a href="#revision-log" data-planner-jump>Revision log</a>
+    <a href="#tasks" data-planner-jump>Tasks</a>
+    <a href="#fire-card" data-planner-jump>Quotes</a>
+    <a href="#recall-today" data-planner-jump>Recall</a>
+    <a href="#month-tracker" data-planner-jump>Month tracker</a>
+    <a href="#mock-master">Mock test</a>
+    <a href="#topper-tips">Topper tips</a>
+    <a href="#study-tools">Study tools</a>
+    <a href="#bottom-slides">Photos</a>
+    <a href="#pyq-plans">PYQ plans</a>
+   </div>
+  </nav>
+ </div>
 
  <section class="target-motivation" id="motivation" tabindex="-1" lang="hi-Latn" aria-labelledby="target-motivation-title">
   <h2 id="target-motivation-title">Aaj ka target, aaj hi.</h2>
