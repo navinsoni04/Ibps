@@ -9,14 +9,12 @@
   background: var(--skill-paper);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .skill-card {
-    --skill-ink: #e6d9fb;
-    --skill-paper: #2b2639;
-    --skill-wash: #322b42;
-    --skill-rule: #514461;
-    --skill-accent: #453758;
-  }
+:root[data-theme="dark"] .skill-card {
+  --skill-ink: #e6d9fb;
+  --skill-paper: #2b2639;
+  --skill-wash: #322b42;
+  --skill-rule: #514461;
+  --skill-accent: #453758;
 }
 
 .skill-card-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .45rem .75rem; }
