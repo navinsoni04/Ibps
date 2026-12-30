@@ -1,0 +1,34 @@
+/* Light / dark switch: sun and moon side by side, with the knob on the active one */
+.theme-toggle {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  grid-template-columns: 1fr 1fr;
+  place-items: center;
+  width: 4.5rem;
+  height: 2.75rem;
+  margin: 0;
+  padding: .25rem;
+  border: 1px solid #7d8a7c;
+  border-radius: 99px;
+  background: #fffef8;
+  color: #1d2c23;
+  cursor: pointer;
+}
+.theme-toggle::before {
+  position: absolute;
+  inset: 50% auto auto .25rem;
+  width: 2rem;
+  height: 2rem;
+  margin-top: -1rem;
+  border-radius: 50%;
+  background: #ffd980;
+  content: '';
+  transition: transform .2s ease;
+}
+.theme-toggle svg { position: relative; width: 1.15rem; height: 1.15rem; }
+.theme-toggle:hover { border-color: currentColor; }
+:root[data-theme="dark"] .theme-toggle { background: #101713; color: #f4f2e6; }
+:root[data-theme="dark"] .theme-toggle::before { background: #47577c; transform: translateX(1.95rem); }
+@media (prefers-reduced-motion: reduce) { .theme-toggle::before { transition: none; } }
+@media (forced-colors: active) { .theme-toggle::before { border: 2px solid; } }

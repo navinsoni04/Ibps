@@ -1,4 +1,5 @@
-.learnai { --hero: #2a2440; --accent: #d9c9f5; --wash: #f1ebfa; --focus: #5b4590; }
+.learnai { --hero: #2a2440; --accent: #d9c9f5; --wash: #f1ebfa; --focus: #5b4590; --done: #3f6b32; --avoid: #fae9df; }
+:root[data-theme="dark"] .learnai { --hero: #372f54; --wash: #322b42; --focus: #cbb6f2; --done: #a8d193; --avoid: #442a22; }
 .ai-meter { display: grid; place-items: center; position: relative; color: var(--accent); }
 .ai-meter svg { width: 9rem; height: 9rem; }
 .meter-track, .meter-fill { fill: none; stroke-width: 8; }
@@ -20,8 +21,8 @@
 .ch-head b, .ch-head small { display: block; }
 .ch-head small { color: var(--muted); font-size: .8rem; }
 .ch-meta { display: grid; justify-items: end; font-size: .75rem; color: var(--muted); }
-.ch-status { color: #3f6b32; font-weight: 700; }
-.chapter.is-done .ch-no { color: #3f6b32; }
+.ch-status { color: var(--done); font-weight: 700; }
+.chapter.is-done .ch-no { color: var(--done); }
 .ch-body { padding: 0 0 1.2rem; }
 .ch-body h3 { margin: 1.1rem 0 .5rem; font-size: 1rem; }
 .ch-summary { font-weight: 700; margin-bottom: .5rem; }
@@ -34,8 +35,8 @@
 .prompt pre { margin: 0; padding: .7rem; white-space: pre-wrap; font: .85rem/1.5 ui-monospace, Consolas, monospace; }
 .copy { min-height: 2.2rem; padding: .25rem .65rem; border: 1px solid var(--focus); border-radius: .3rem; background: var(--panel); font-size: .8rem; font-weight: 700; }
 .tip-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-top: .8rem; }
-.tip-box { padding: .2rem .9rem .6rem; border-left: 3px solid #3f6b32; background: var(--wash); }
-.tip-box.avoid { border-color: #a45b48; background: #fae9df; }
+.tip-box { padding: .2rem .9rem .6rem; border-left: 3px solid var(--done); background: var(--wash); }
+.tip-box.avoid { border-color: #a45b48; background: var(--avoid); }
 .tip-box ul { margin: 0; padding-left: 1.1rem; font-size: .88rem; }
 .practice { margin-top: .9rem; padding: .9rem; border: 1px dashed var(--focus); border-radius: .45rem; }
 .done-toggle { display: flex; gap: .5rem; align-items: center; margin-top: .6rem; font-weight: 700; }
