@@ -67,6 +67,63 @@
   <p class="day-board-hint" id="day-board-hint" data-board-hint>Progress load hote hi yahan likh sakte ho.</p>
  </section>
 
+ <section class="gift" id="highlights" tabindex="-1" lang="hi-Latn" aria-labelledby="gift-title">
+  <button type="button" class="gift-box" data-gift-box aria-expanded="false" aria-controls="gift-quote" aria-label="Quote wala gift box">
+   <svg viewBox="0 0 200 190" fill="none" aria-hidden="true" focusable="false">
+    <ellipse class="gift-shadow" cx="100" cy="178" rx="72" ry="7"/>
+    <g class="gift-rays" stroke-width="5" stroke-linecap="round"><path d="M100 84V34M76 88 54 46M124 88l22-42M58 96 24 70M142 96l34-26"/></g>
+    <g class="gift-base">
+     <path class="gift-inside" d="M38 96h124v16H38z"/>
+     <path class="gift-side" d="M38 104h124v66a6 6 0 0 1-6 6H44a6 6 0 0 1-6-6z"/>
+     <path class="gift-fold" d="M38 104h124v9H38z"/>
+     <path class="gift-ribbon" d="M88 104h24v72H88z"/>
+    </g>
+    <g class="gift-lid">
+     <rect class="gift-top" x="29" y="78" width="142" height="28" rx="5"/>
+     <path class="gift-ribbon" d="M87 78h26v28H87z"/>
+     <path class="gift-bow" d="M100 77C84 77 58 74 58 58c0-15 23-15 32-4 5 6 8 15 10 23zM100 77c16 0 42-3 42-19 0-15-23-15-32-4-5 6-8 15-10 23z"/>
+     <path class="gift-bow-fold" d="M95 72c-7-8-15-12-24-12M105 72c7-8 15-12 24-12" stroke-width="3" stroke-linecap="round"/>
+     <rect class="gift-knot" x="90" y="66" width="20" height="15" rx="6"/>
+    </g>
+    <g class="gift-sparks">
+     <path style="--x:-78px;--y:-62px" d="m100 88 3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/>
+     <circle style="--x:-46px;--y:-88px" cx="100" cy="98" r="4.5"/>
+     <path style="--x:-8px;--y:-96px" d="M95 94h10v8H95z"/>
+     <circle style="--x:30px;--y:-92px" cx="100" cy="98" r="4"/>
+     <path style="--x:66px;--y:-76px" d="m100 88 3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/>
+     <path style="--x:88px;--y:-34px" d="M95 94h10v8H95z"/>
+     <circle style="--x:-92px;--y:-24px" cx="100" cy="98" r="4"/>
+    </g>
+   </svg>
+  </button>
+  <div class="gift-head">
+   <h2 id="gift-title">Highlights</h2>
+   <p data-gift-note>Gift box par tap karo, andar ek quote hai.</p>
+   <button type="button" class="gift-btn is-solid" data-gift-add aria-expanded="false" aria-controls="gift-form" disabled>+ Quote jodo</button>
+  </div>
+  <div class="gift-body">
+   <form class="gift-form" id="gift-form" aria-label="Naya quote jodo" data-gift-form novalidate hidden>
+    <label for="gift-input">Apna quote likho</label>
+    <textarea id="gift-input" name="quote" rows="3" maxlength="300"></textarea>
+    <div class="gift-actions">
+     <button type="submit" class="gift-btn is-solid">Save karo</button>
+     <button type="button" class="gift-btn" data-gift-cancel>Cancel</button>
+    </div>
+   </form>
+   <p class="gift-status" data-gift-status role="status">Progress load hote hi quote jod sakte ho.</p>
+   <div aria-live="polite">
+    <figure class="gift-quote" id="gift-quote" data-gift-quote hidden>
+     <blockquote><p data-gift-text></p></blockquote>
+     <figcaption class="gift-actions">
+      <span data-gift-count></span>
+      <button type="button" class="gift-btn" data-gift-next>Agla quote →</button>
+      <button type="button" class="gift-btn is-quiet" data-gift-delete>Quote hatao</button>
+     </figcaption>
+    </figure>
+   </div>
+  </div>
+ </section>
+
  <section class="target-motivation" id="motivation" tabindex="-1" lang="hi-Latn" aria-labelledby="target-motivation-title">
   <h2 id="target-motivation-title">Aaj ka target, aaj hi.</h2>
   <ul class="target-motivation-lines" role="list">
@@ -368,6 +425,7 @@
 <script src="/planner-extra-routine.js"></script>
 <script src="/mock-links.js"></script>
 <script src="/day-board.js"></script>
+<script src="/gift-quote.js"></script>
 <script src="/photo-slides.js"></script>
 <script src="/recall-slides.js"></script>
 <script src="/recall-stories.js"></script>
@@ -905,6 +963,7 @@ function applyProgress(data,ownerId){
  show();
  MockLinks.mount(function(){return S.links},function(links){S.links=links;save()});
  DayBoard.mount(S.board,function(text){S.board=text},function(){save()});
+ GiftQuote.mount(S.quotes,function(quotes){S.quotes=quotes;save()});
  if(pendingJump)requestAnimationFrame(function(){pendingJump?.click()});
 }
 import('/study-sync.js').then(function(sync){
