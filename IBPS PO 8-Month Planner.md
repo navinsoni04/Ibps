@@ -8,6 +8,8 @@ Roz ke English block mein editorial ya Nimisha Bansal Ma’am ki Perfection Clas
 
 **Master a skill:** Aaj tab mein har din Canva Master aur Social Media Management ka hands-on drill hai. Plan tab mein 40 project sprints ka roadmap hai: design basics se brand kits, content calendars, community replies, analytics aur final portfolio tak. Har 6 din mein brief, draft, comparison, quality check, timed rebuild aur handoff karo. Skill practice IBPS time se alag hai: roz 30 min, bade mock ya mega revision ke din 20 min aur aakhri 3 din 15 min.
 
+**Communication targets:** Aaj tab mein roz 5 chhote kaam (5 min each, total 25 min) apne aap aate hain, har book se ek: How to Win Friends and Influence People, The Quick and Easy Way to Effective Speaking, The 7 Habits of Highly Effective People, Mastering Communication aur Talk Like TED. Kaam har din badalta hai aur ticks planner progress ke saath save hote hain. Ye IBPS time se alag hain aur agla din kholne ke liye zaroori nahi.
+
 **Discipline:** [Duty Mode](/focus/) mein focus timer chalao. Phone pe koi aur app khologe toh timer ruk jayega aur wapas aane pe poochega ki kyon gaye the. Saath mein 60-second reset, if-then rules, officer routine streak aur weekly distraction report bhi milti hai.
 
 **Priority order:** Aaj tab mein "Priority se lagao" dabao, har task ko High, Medium ya Low do. High wale apne aap upar aate hain; phir ⠿ pakad ke ya ↑ ↓ se order badal kar save karo. Priority sirf usi din ke tasks par lagti hai; apne "Roz" wale tasks ki priority har din rehti hai.

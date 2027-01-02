@@ -422,6 +422,7 @@
 <script src="/task-priority.js"></script>
 <script src="/planner-task-layout.js"></script>
 <script src="/planner-mocks.js"></script>
+<script src="/communication-targets.js"></script>
 <script src="/planner-extra-routine.js"></script>
 <script src="/mock-links.js"></script>
 <script src="/day-board.js"></script>
@@ -675,7 +676,7 @@ function today(totals){
  var P=PH[ph(d)],date=fmt(dt(d));
  var plannedMinutes=pl.reduce(function(total,t){return total+t.m},0);
  var sundayHours=dt(d).getDay()===0?'<span class="pill">'+Math.floor(plannedMinutes/60)+' h '+plannedMinutes%60+' min scheduled</span>':'';
- h+='<section class="card day-card"><div class="day-head"><div><p class="eyebrow section-kicker">Daily study plan</p><h2 tabindex="-1">Din '+d+' <span>/ '+TOT+'</span></h2><p class="sub">'+date+'</p></div><div class="nav"><button type="button" aria-label="Pichhla din" onclick="VD=Math.max(1,VD-1);show()"'+(d==1?' disabled':'')+'>&larr;</button><button type="button" aria-label="Agla din" onclick="nx()"'+(d==TOT?' disabled':'')+'>&rarr;</button></div></div><div class="chips"><span class="pill">'+P.n+'</span><span class="pill">'+S.hours+' hrs target</span>'+sundayHours+'<a class="pill" href="#extra-routine">Extra daily routine</a></div><p class="sub day-note">'+P.d+'</p></section>';
+ h+='<section class="card day-card"><div class="day-head"><div><p class="eyebrow section-kicker">Daily study plan</p><h2 tabindex="-1">Din '+d+' <span>/ '+TOT+'</span></h2><p class="sub">'+date+'</p></div><div class="nav"><button type="button" aria-label="Pichhla din" onclick="VD=Math.max(1,VD-1);show()"'+(d==1?' disabled':'')+'>&larr;</button><button type="button" aria-label="Agla din" onclick="nx()"'+(d==TOT?' disabled':'')+'>&rarr;</button></div></div><div class="chips"><span class="pill">'+P.n+'</span><span class="pill">'+S.hours+' hrs target</span>'+sundayHours+''+communicationReminder(d)+'<a class="pill" href="#extra-routine">Extra daily routine</a></div><p class="sub day-note">'+P.d+'</p></section>';
  h+=MonthTracker.card(d);
  h+=PlannerRevisions.card();
  h+='<blockquote class="routine-motto" lang="hi"><p>जो अच्छा है, ढकेलो; जो अच्छा नहीं है, नहीं खो — ज़िद्दी।</p><p><strong>यही डिसिप्लिन है।</strong></p></blockquote>';
@@ -695,6 +696,7 @@ function today(totals){
  h+='<label class="task day-check-in'+(S.done[d+'time']?' done':'')+'"><input type="checkbox" id="task-'+d+'time"'+(S.done[d+'time']?' checked':'')+' onchange="toggle('+d+',\'time\')">'+
   '<span class="t"><b>Aaj 100% task kiye to pakka selected on that day If not you wouldn\'t that day</b><small>KHA EXCEED HO RHA H TIME?</small></span></label>';
  h+='</section>';
+ h+=communicationTargetsCard(d);
  h+=extraRoutineCard(d);
  h+=ownCard(d);
  h+=PlannerRecall.card('today',d,pl);
