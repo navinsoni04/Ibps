@@ -503,7 +503,9 @@ progress.bar::-moz-progress-bar { border-radius: 99px; background: var(--ac); }
 .target-card .bar { margin-bottom: .55rem; }
 .task-entry { border-top: 1px solid var(--bd); }
 .target-card .bar + .task-entry { border-top: 0; }
-.extra-routine .target-head > .pill { flex: none; }
+:is(.extra-routine, .communication-targets) .target-head > .pill { flex: none; }
+.communication-targets .task { grid-column: 1 / -1; }
+.communication-targets .t b { text-wrap: pretty; }
 .extra-routine-reminder {
   margin: .55rem 0 .85rem;
   padding: .55rem .75rem;
