@@ -8,12 +8,14 @@ import { and, desc, eq, sql } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/netlify-db';
 import { accountRecallChecks, motivationItems, plannerRecallChecks, studyAreas, studyProgress, successStories } from '../../db/schema.ts';
 import { isDate, isProgress, isRecord } from './study-progress.ts';
+import { advancePractice, practiceDay, practiceView, recordRep } from './body-language.ts';
 
 const route = '/api/motivation';
 const recallRoute = '/api/planner-recall';
 const progressRoute = '/api/study-progress';
 const storiesRoute = '/api/success-stories';
 const pyqPlansRoute = '/api/pyq-plans';
+const bodyLanguageRoute = '/api/body-language';
 // Each photo slideshow keeps its own cookie and its own blob store.
 const slideshows = [
   { route: '/api/recall-slides', cookie: 'ibps_recall_slides', store: 'planner-recall-images' },
@@ -26,7 +28,7 @@ export const config: Config = {
   path: ['/api/motivation', '/api/motivation/*', '/api/planner-recall', '/api/study-progress',
     '/api/recall-slides', '/api/recall-slides/*', '/api/photo-slides', '/api/photo-slides/*',
     '/api/top-slides', '/api/top-slides/*',
-    '/api/success-stories', '/api/success-stories/*', '/api/pyq-plans', '/api/pyq-plans/*'],
+    '/api/success-stories', '/api/success-stories/*', '/api/pyq-plans', '/api/pyq-plans/*', '/api/body-language'],
 };
 const itemPath = /^\/api\/motivation\/([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})(\/media)?$/;
 const slideFile = /^\/(\d{13}-[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}\.(webp|jpg))$/;
@@ -172,6 +174,58 @@ async function saveStudyProgress(request: Request, context: Context, url: URL) {
   if (written) return json(written);
   const [latest] = await db().select(columns).from(studyProgress).where(scope);
   return json(latest ?? { state: null, revision: 0 }, 409);
+}
+
+async function bodyLanguage(request: Request, context: Context, url: URL) {
+  if (!['GET', 'POST'].includes(request.method)) return json({ error: 'Method not allowed.' }, 405);
+  const fetchSite = request.headers.get('Sec-Fetch-Site');
+  if ((fetchSite && !['same-origin', 'none'].includes(fetchSite)) ||
+      (request.method === 'POST' && fetchSite !== 'same-origin' && request.headers.get('Origin') !== url.origin)) {
+    return json({ error: 'Request must come from this site.' }, 403);
+  }
+
+  const area = 'body-language';
+  const cookieName = 'ibps_body_language';
+  const browserId = context.cookies.get(cookieName);
+  const userId = context.user?.id;
+  const date = practiceDay();
+  if (!userId && !(browserId && uuid.test(browserId))) {
+    if (request.method === 'POST') return json({ error: 'Reopen the practice page to save your progress.' }, 403);
+    context.cookies.set({ name: cookieName, value: randomUUID(), path: bodyLanguageRoute,
+      sameSite: 'Strict', httpOnly: true, secure: url.protocol === 'https:', maxAge: 60 * 60 * 24 * 365 });
+    return json(practiceView(advancePractice(null, date), 0));
+  }
+
+  const ownerId = userId ? `netlify-team:${userId}` : `practice-browser:${browserId}`;
+  const scope = and(eq(studyProgress.ownerId, ownerId), eq(studyProgress.area, area));
+  const columns = { state: studyProgress.state, revision: studyProgress.revision };
+  const read = async (day: string) => {
+    const [saved] = await db().select(columns).from(studyProgress).where(scope);
+    return { state: advancePractice(saved?.state, day), revision: saved?.revision ?? 0 };
+  };
+  if (request.method === 'GET') {
+    const { state, revision } = await read(date);
+    return json(practiceView(state, revision));
+  }
+
+  const buffer = await readBody(request, 512);
+  let body: unknown;
+  try { body = JSON.parse(buffer.toString('utf8')); } catch { return json({ error: 'Invalid practice rep.' }, 400); }
+  if (!isRecord(body) || typeof body.skill !== 'number' || !Number.isInteger(body.skill) ||
+      !isDate(body.date) || typeof body.revision !== 'number' || !Number.isInteger(body.revision)) {
+    return json({ error: 'Invalid practice rep.' }, 400);
+  }
+  const { state, revision } = await read(date);
+  const next = body.date === state.date && body.revision === revision ? recordRep(state, body.skill) : null;
+  if (!next) return json(practiceView(state, revision), 409);
+
+  const values = { state: next, revision: revision + 1 };
+  const [written] = revision === 0
+    ? await db().insert(studyProgress).values({ ...values, ownerId, area }).onConflictDoNothing().returning(columns)
+    : await db().update(studyProgress).set(values).where(and(scope, eq(studyProgress.revision, revision))).returning(columns);
+  if (written) return json(practiceView(next, written.revision));
+  const latest = await read(practiceDay());
+  return json(practiceView(latest.state, latest.revision), 409);
 }
 
 async function owner(context: Context) {
@@ -612,8 +666,9 @@ export default async function handler(request: Request, context: Context) {
       return json({ error: 'Photo slides are unavailable. Please try again.' }, 503);
     }
   }
-  if (url.pathname === recallRoute || url.pathname === progressRoute) {
+  if (url.pathname === recallRoute || url.pathname === progressRoute || url.pathname === bodyLanguageRoute) {
     try {
+      if (url.pathname === bodyLanguageRoute) return await bodyLanguage(request, context, url);
       return await (url.pathname === recallRoute ? plannerRecall(request, context, url) : saveStudyProgress(request, context, url));
     } catch (error) {
       if (error instanceof RequestError) return json({ error: error.message }, error.status);

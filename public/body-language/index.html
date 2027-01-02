@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="hi-Latn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="100 body language skills ki daily practice. Do skills par focus karo aur har skill ki 25 reps track karo.">
+  <meta name="theme-color" content="#173c32" data-dark="#13251e">
+  <title>Body Language Practice · IBPS Study Desk</title>
+  <link rel="icon" href="/favicon.ico">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/body-language/practice.css">
+  <script type="module" src="/body-language/practice.js"></script>
+</head>
+<body>
+  <header class="masthead shell">
+    <a class="brand" href="/"><img src="/images/study-desk-logo.png" width="32" height="32" alt=""> IBPS Study Desk</a>
+    <div class="masthead-actions">
+      <a href="#skill-library">All skills</a>
+      <button type="button" class="theme-toggle" role="switch" aria-checked="false" aria-label="Dark mode" data-theme-toggle>
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="3.4"/><path d="M10 1.8v2M10 16.2v2M1.8 10h2M16.2 10h2M4.2 4.2l1.4 1.4M14.4 14.4l1.4 1.4M4.2 15.8l1.4-1.4M14.4 5.6l1.4-1.4"/></svg>
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M16.8 12.1A7.2 7.2 0 0 1 7.9 3.2a7.2 7.2 0 1 0 8.9 8.9z"/></svg>
+      </button>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="intro" aria-labelledby="page-title">
+      <div class="intro-copy">
+        <h1 id="page-title" lang="en">Body Language <em>Practice</em></h1>
+        <p>Roz sirf 2 skills. Har skill ki din mein zyada se zyada 5 reps, jab tak uski 25 reps poori ho jaayein.</p>
+      </div>
+      <div class="overall">
+        <p><strong id="skills-done">—</strong><span> / 100 skills poori</span></p>
+        <progress id="overall-progress" value="0" max="100" aria-label="Poori hui skills"></progress>
+        <p id="total-reps">2,500 reps ka goal</p>
+      </div>
+    </section>
+
+    <section class="daily" aria-labelledby="daily-title">
+      <header class="section-head">
+        <div>
+          <h2 id="daily-title">Aaj ki practice</h2>
+          <p>Drill ek baar karke <b>+1 rep</b> dabao. Reps ko din bhar mein baant sakte ho.</p>
+        </div>
+        <time id="practice-date"></time>
+      </header>
+      <div id="drills" class="drill-list" aria-busy="true"></div>
+      <div class="session-feedback">
+        <p id="daily-status" role="status" tabindex="-1">Aaj ki practice load ho rahi hai…</p>
+        <button id="retry" type="button" hidden>Dobara try karo</button>
+      </div>
+      <noscript>Daily practice aur counters ke liye JavaScript on karo.</noscript>
+    </section>
+
+    <section class="library" id="skill-library" aria-labelledby="library-title">
+      <header class="section-head">
+        <div>
+          <h2 id="library-title">100 skills</h2>
+          <p>Category kholo aur har skill ka drill aur progress dekho.</p>
+        </div>
+      </header>
+      <div id="categories"></div>
+    </section>
+  </main>
+</body>
+</html>

@@ -32,7 +32,7 @@ export const studyAreas = ['planner', 'focus', 'learn-ai', 'vocab', 'current-aff
 
 export const studyProgress = pgTable('study_progress', {
   ownerId: text('owner_id').notNull(),
-  area: text({ enum: studyAreas }).notNull(),
+  area: text({ enum: [...studyAreas, 'body-language'] }).notNull(),
   state: jsonb().$type<Record<string, unknown>>().notNull(),
   revision: integer().notNull(),
 }, (table) => [primaryKey({ columns: [table.ownerId, table.area] })]);
